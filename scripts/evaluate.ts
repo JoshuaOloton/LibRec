@@ -22,6 +22,7 @@ import {
   type SeedResult,
 } from "@/lib/evaluation/runner";
 import { createEvalConfigs } from "@/lib/evaluation/configs";
+import { assertDatasetOnly, loadAcademicIds } from "@/lib/evaluation/dataset-guard";
 import { DEFAULT_CONTENT_OPTIONS } from "@/lib/recommender/content";
 import { DEFAULT_COLLABORATIVE_OPTIONS } from "@/lib/recommender/collaborative";
 import { INITIAL_HYBRID_OPTIONS } from "@/lib/recommender/hybrid";
@@ -73,6 +74,9 @@ function main() {
     type: r.type as "BORROW" | "RATE",
     ratingValue: r.rating_value === "" ? null : Number(r.rating_value),
   }));
+
+  // The academic shelf has no interactions and must not change the fitted vocabulary or the candidate pool.
+  assertDatasetOnly(books.map((b) => b.id), interactions.map((i) => i.bookId), loadAcademicIds(ROOT));
 
   // The configurations live in lib/evaluation/configs.ts, shared with scripts/significance.ts.
   const { model, available, hybridConfig } = createEvalConfigs(books);

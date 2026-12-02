@@ -11,6 +11,7 @@ import { parse } from "csv-parse/sync";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createEvalConfigs } from "@/lib/evaluation/configs";
+import { assertDatasetOnly, loadAcademicIds } from "@/lib/evaluation/dataset-guard";
 import { mean } from "@/lib/evaluation/metrics";
 import { evaluateSeed, type SeedResult } from "@/lib/evaluation/runner";
 import type { EvalInteraction } from "@/lib/evaluation/split";
@@ -57,6 +58,8 @@ function main() {
     type: r.type as "BORROW" | "RATE",
     ratingValue: r.rating_value === "" ? null : Number(r.rating_value),
   }));
+
+  assertDatasetOnly(books.map((b) => b.id), interactions.map((i) => i.bookId), loadAcademicIds(ROOT));
 
   const { available, hybridConfig } = createEvalConfigs(books);
   const configs = [
