@@ -86,7 +86,13 @@ function contentReason(s: Snapshot, history: HistoryItem[], candidate: BookMeta)
  * picked genres. The switching rule lives in the engine: below 3 distinct books it uses content only and never calls CF.
  * `pickedGenres` is only used while the patron has no history.
  */
-export async function getShelf(userId: number, pickedGenres: string[] = [], n: number = SHELF_SIZE): Promise<Shelf> {
+export async function getShelf(
+  userId: number,
+  pickedGenres: string[] = [],
+  n: number = SHELF_SIZE,
+  /** `log: false` is for analysis scripts (docs/ACADEMIC_SHELF.md): the shelf is computed but no log rows are written. */
+  { log = true }: { log?: boolean } = {},
+): Promise<Shelf> {
   const s = await getSnapshot();
   const history = await loadHistory(userId); // read once, before either component runs
 
@@ -94,7 +100,7 @@ export async function getShelf(userId: number, pickedGenres: string[] = [], n: n
     const genres = pickedGenres.filter((g) => s.genreBooks.has(g));
     if (genres.length === 0) return { kind: "onboarding" };
     const items = serveGenres(s, genres, n);
-    await logServed(userId, items);
+    if (log) await logServed(userId, items);
     return { kind: "ready", path: "genres", items, basedOn: 0, genres };
   }
 
@@ -120,7 +126,7 @@ export async function getShelf(userId: number, pickedGenres: string[] = [], n: n
     const alsoRated = prediction !== undefined && prediction >= ALSO_RATED_MIN ? prediction : undefined;
     items.push({ book, reason, alsoRated, source, score: r.score, rank: items.length + 1 });
   }
-  await logServed(userId, items);
+  if (log) await logServed(userId, items);
   return { kind: "ready", path, items, basedOn: history.length, genres: [] };
 }
 

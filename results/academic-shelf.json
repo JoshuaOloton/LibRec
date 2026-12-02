@@ -1,0 +1,742 @@
+{
+  "generatedAt": "2026-12-02T09:08:33.729Z",
+  "n": 10,
+  "matchRule": "a neighbour is a match if it shares any academic subject with the query book; goodbooks books never match",
+  "baseline": {
+    "draws": 1000,
+    "seed": 2026,
+    "pools": "academicOnly: the other academic books; allCatalogue: the whole catalogue (excluding the query)"
+  },
+  "catalogue": {
+    "books": 1380,
+    "academic": 380,
+    "dataset": 1000
+  },
+  "partA": {
+    "overall": {
+      "books": 380,
+      "app": 0.5013157894736847,
+      "appSd": 0.26882595376484936,
+      "appAcademicShare": 0.9042105263157888,
+      "academicOnly": 0.5434210526315794,
+      "baselineAcademic": 0.08972368421052626,
+      "baselineAll": 0.024544210526315842
+    },
+    "bySubject": {
+      "accounting": {
+        "books": 37,
+        "app": 0.6567567567567568,
+        "appSd": 0.2814057376621684,
+        "appAcademicShare": 0.9378378378378376,
+        "academicOnly": 0.6891891891891895,
+        "baselineAcademic": 0.0961837837837836,
+        "baselineAll": 0.02574864864864871
+      },
+      "biology": {
+        "books": 34,
+        "app": 0.4970588235294117,
+        "appSd": 0.28013556687589136,
+        "appAcademicShare": 0.8117647058823529,
+        "academicOnly": 0.5882352941176471,
+        "baselineAcademic": 0.09169411764705869,
+        "baselineAll": 0.02540294117647066
+      },
+      "business-management": {
+        "books": 25,
+        "app": 0.608,
+        "appSd": 0.2019075696121041,
+        "appAcademicShare": 0.9479999999999997,
+        "academicOnly": 0.632,
+        "baselineAcademic": 0.06432400000000042,
+        "baselineAll": 0.01719999999999998
+      },
+      "chemistry": {
+        "books": 37,
+        "app": 0.5945945945945946,
+        "appSd": 0.30087460099770064,
+        "appAcademicShare": 0.9459459459459459,
+        "academicOnly": 0.6270270270270271,
+        "baselineAcademic": 0.10055945945945921,
+        "baselineAll": 0.02777297297297306
+      },
+      "computer-science": {
+        "books": 29,
+        "app": 0.4586206896551725,
+        "appSd": 0.18031171695410136,
+        "appAcademicShare": 0.9724137931034482,
+        "academicOnly": 0.47241379310344833,
+        "baselineAcademic": 0.08670344827586209,
+        "baselineAll": 0.024475862068965574
+      },
+      "economics": {
+        "books": 34,
+        "app": 0.5235294117647061,
+        "appSd": 0.2818325567031342,
+        "appAcademicShare": 0.7852941176470586,
+        "academicOnly": 0.635294117647059,
+        "baselineAcademic": 0.08705588235294108,
+        "baselineAll": 0.023564705882352988
+      },
+      "electrical-engineering": {
+        "books": 32,
+        "app": 0.5468749999999999,
+        "appSd": 0.2155029750561799,
+        "appAcademicShare": 0.990625,
+        "academicOnly": 0.5562499999999999,
+        "baselineAcademic": 0.0866406249999999,
+        "baselineAll": 0.023656250000000045
+      },
+      "engineering": {
+        "books": 31,
+        "app": 0.27096774193548384,
+        "appSd": 0.23971309015445494,
+        "appAcademicShare": 0.9258064516129032,
+        "academicOnly": 0.27741935483870966,
+        "baselineAcademic": 0.08691290322580643,
+        "baselineAll": 0.023645161290322632
+      },
+      "mathematics": {
+        "books": 31,
+        "app": 0.37741935483870964,
+        "appSd": 0.29178722546786817,
+        "appAcademicShare": 0.8903225806451613,
+        "academicOnly": 0.3967741935483871,
+        "baselineAcademic": 0.09813870967741925,
+        "baselineAll": 0.02708709677419362
+      },
+      "physics": {
+        "books": 31,
+        "app": 0.46129032258064506,
+        "appSd": 0.22756305991210243,
+        "appAcademicShare": 0.8290322580645161,
+        "academicOnly": 0.5451612903225808,
+        "baselineAcademic": 0.09632258064516117,
+        "baselineAll": 0.02627096774193555
+      },
+      "programming": {
+        "books": 40,
+        "app": 0.51,
+        "appSd": 0.24786265841368157,
+        "appAcademicShare": 0.9499999999999998,
+        "academicOnly": 0.5325,
+        "baselineAcademic": 0.11080249999999961,
+        "baselineAll": 0.03029500000000011
+      },
+      "statistics": {
+        "books": 36,
+        "app": 0.5527777777777776,
+        "appSd": 0.2613001679635468,
+        "appAcademicShare": 0.8805555555555554,
+        "academicOnly": 0.6083333333333332,
+        "baselineAcademic": 0.10262777777777748,
+        "baselineAll": 0.02808055555555564
+      }
+    }
+  },
+  "partB": {
+    "seed": 42,
+    "sampled": 400,
+    "shelves": {
+      "all": {
+        "patrons": 400,
+        "withAcademic": 31,
+        "shareWithAcademic": 0.0775,
+        "academicSlotShare": 0.014249999999999994
+      },
+      "content-only": {
+        "patrons": 0,
+        "withAcademic": 0,
+        "shareWithAcademic": 0,
+        "academicSlotShare": 0
+      },
+      "weighted": {
+        "patrons": 400,
+        "withAcademic": 31,
+        "shareWithAcademic": 0.0775,
+        "academicSlotShare": 0.014249999999999994
+      }
+    },
+    "examples": [
+      {
+        "userId": 7302,
+        "path": "weighted",
+        "basedOn": 8,
+        "academicCount": 1,
+        "items": [
+          {
+            "rank": 1,
+            "bookId": 537,
+            "title": "The Power of Habit: Why We Do What We Do in Life and Business",
+            "academic": false,
+            "subjects": [
+              "self-help",
+              "science",
+              "non-fiction"
+            ],
+            "slip": "Because you rated Brain on Fire: My Month of Madness\nReaders with similar taste also rated this 5.0★",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 2,
+            "bookId": 52,
+            "title": "Eclipse",
+            "academic": false,
+            "subjects": [
+              "young-adult",
+              "paranormal",
+              "fantasy"
+            ],
+            "slip": "Because you rated Midnight Sun",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 3,
+            "bookId": 497,
+            "title": "Black Beauty",
+            "academic": false,
+            "subjects": [
+              "classics",
+              "childrens",
+              "young-adult"
+            ],
+            "slip": "Similar to Rich Dad, Poor Dad you borrowed",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 4,
+            "bookId": 49,
+            "title": "New Moon",
+            "academic": false,
+            "subjects": [
+              "young-adult",
+              "paranormal",
+              "fantasy"
+            ],
+            "slip": "Because you rated Midnight Sun",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 5,
+            "bookId": 73,
+            "title": "The Host",
+            "academic": false,
+            "subjects": [
+              "science-fiction",
+              "dystopian",
+              "paranormal"
+            ],
+            "slip": "Because you rated Midnight Sun",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 6,
+            "bookId": 100042,
+            "title": "Masters of Doom",
+            "academic": true,
+            "subjects": [
+              "programming"
+            ],
+            "slip": "Because you rated Steve Jobs",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 7,
+            "bookId": 3,
+            "title": "Twilight",
+            "academic": false,
+            "subjects": [
+              "young-adult",
+              "paranormal",
+              "fantasy"
+            ],
+            "slip": "Because you rated Midnight Sun",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 8,
+            "bookId": 673,
+            "title": "Americanah",
+            "academic": false,
+            "subjects": [
+              "contemporary-fiction",
+              "literary-fiction",
+              "politics"
+            ],
+            "slip": "Similar to Rich Dad, Poor Dad you borrowed\nReaders with similar taste also rated this 4.9★",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 9,
+            "bookId": 114,
+            "title": "Tuesdays with Morrie",
+            "academic": false,
+            "subjects": [
+              "non-fiction",
+              "biography",
+              "self-help"
+            ],
+            "slip": "Similar to Rich Dad, Poor Dad you borrowed",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 10,
+            "bookId": 56,
+            "title": "Breaking Dawn",
+            "academic": false,
+            "subjects": [
+              "fantasy",
+              "science-fiction",
+              "young-adult"
+            ],
+            "slip": "Because you rated Midnight Sun",
+            "source": "CONTENT"
+          }
+        ],
+        "topRated": [
+          "Brain on Fire: My Month of Madness (5★)",
+          "Steve Jobs (4★)",
+          "The Mysterious Affair at Styles (4★)",
+          "The Hunger Games Trilogy Boxset (3★)",
+          "The Short Second Life of Bree Tanner: An Eclipse Novella (3★)"
+        ]
+      },
+      {
+        "userId": 29965,
+        "path": "weighted",
+        "basedOn": 10,
+        "academicCount": 3,
+        "items": [
+          {
+            "rank": 1,
+            "bookId": 3696,
+            "title": "The Universe in a Nutshell",
+            "academic": false,
+            "subjects": [
+              "science",
+              "non-fiction",
+              "philosophy"
+            ],
+            "slip": "Because you rated The Grand Design",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 2,
+            "bookId": 247,
+            "title": "The 7 Habits of Highly Effective People: Powerful Lessons in Personal Change",
+            "academic": false,
+            "subjects": [
+              "self-help",
+              "non-fiction",
+              "business"
+            ],
+            "slip": "Because you rated The Power of Habit: Why We Do What We Do in Life and Business",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 3,
+            "bookId": 1235,
+            "title": "Cosmos",
+            "academic": false,
+            "subjects": [
+              "science",
+              "non-fiction",
+              "history"
+            ],
+            "slip": "Because you rated The Power of Habit: Why We Do What We Do in Life and Business\nReaders with similar taste also rated this 4.5★",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 4,
+            "bookId": 439,
+            "title": "A Brief History of Time",
+            "academic": false,
+            "subjects": [
+              "science",
+              "non-fiction",
+              "history"
+            ],
+            "slip": "Because you rated The Grand Design",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 5,
+            "bookId": 100271,
+            "title": "The Wellsprings of Life",
+            "academic": true,
+            "subjects": [
+              "biology"
+            ],
+            "slip": "Because you rated The Greatest Show on Earth: The Evidence for Evolution",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 6,
+            "bookId": 260,
+            "title": "How to Win Friends and Influence People",
+            "academic": false,
+            "subjects": [
+              "non-fiction",
+              "classics",
+              "self-help"
+            ],
+            "slip": "Because you rated How to Stop Worrying and Start Living",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 7,
+            "bookId": 100274,
+            "title": "Climbing Mount Improbable",
+            "academic": true,
+            "subjects": [
+              "biology"
+            ],
+            "slip": "Because you rated The Greatest Show on Earth: The Evidence for Evolution",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 8,
+            "bookId": 1314,
+            "title": "The Origin of Species",
+            "academic": false,
+            "subjects": [
+              "science",
+              "non-fiction",
+              "classics"
+            ],
+            "slip": "Because you rated The Greatest Show on Earth: The Evidence for Evolution",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 9,
+            "bookId": 100196,
+            "title": "A Briefer History of Time",
+            "academic": true,
+            "subjects": [
+              "physics"
+            ],
+            "slip": "Because you rated The Grand Design",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 10,
+            "bookId": 269,
+            "title": "P.S. I Love You",
+            "academic": false,
+            "subjects": [
+              "romance",
+              "womens-fiction",
+              "contemporary-fiction"
+            ],
+            "slip": "Because you rated How to Stop Worrying and Start Living",
+            "source": "CONTENT"
+          }
+        ],
+        "topRated": [
+          "The Selfish Gene (5★)",
+          "The Road Less Traveled: A New Psychology of Love, Traditional Values, and Spiritual Growth (4★)",
+          "The Grand Design (4★)",
+          "The Greatest Show on Earth: The Evidence for Evolution (4★)",
+          "The Art of Happiness (3★)"
+        ]
+      },
+      {
+        "userId": 26094,
+        "path": "weighted",
+        "basedOn": 9,
+        "academicCount": 3,
+        "items": [
+          {
+            "rank": 1,
+            "bookId": 1756,
+            "title": "M.C. Escher: The Graphic Work",
+            "academic": false,
+            "subjects": [
+              "art-music",
+              "non-fiction",
+              "biography"
+            ],
+            "slip": "Because you rated Gödel, Escher, Bach: An Eternal Golden Braid",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 2,
+            "bookId": 2503,
+            "title": "The Greatest Show on Earth: The Evidence for Evolution",
+            "academic": false,
+            "subjects": [
+              "science",
+              "non-fiction",
+              "religion"
+            ],
+            "slip": "Because you rated The Origin of Species",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 3,
+            "bookId": 100129,
+            "title": "Gödel's proof",
+            "academic": true,
+            "subjects": [
+              "mathematics"
+            ],
+            "slip": "Because you rated Gödel, Escher, Bach: An Eternal Golden Braid",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 4,
+            "bookId": 100277,
+            "title": "Evolution",
+            "academic": true,
+            "subjects": [
+              "biology"
+            ],
+            "slip": "Because you rated The Origin of Species",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 5,
+            "bookId": 117,
+            "title": "A Wrinkle in Time",
+            "academic": false,
+            "subjects": [
+              "fantasy",
+              "young-adult",
+              "science-fiction"
+            ],
+            "slip": "Because you rated The Origin of Species",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 6,
+            "bookId": 599,
+            "title": "The Restaurant at the End of the Universe",
+            "academic": false,
+            "subjects": [
+              "science-fiction",
+              "humor",
+              "fantasy"
+            ],
+            "slip": "Because you rated Gödel, Escher, Bach: An Eternal Golden Braid",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 7,
+            "bookId": 337,
+            "title": "The Ultimate Hitchhiker's Guide to the Galaxy",
+            "academic": false,
+            "subjects": [
+              "science-fiction",
+              "humor",
+              "fantasy"
+            ],
+            "slip": "Because you rated Gödel, Escher, Bach: An Eternal Golden Braid",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 8,
+            "bookId": 100226,
+            "title": "Uncle Tungsten",
+            "academic": true,
+            "subjects": [
+              "chemistry"
+            ],
+            "slip": "Because you rated The Disappearing Spoon: And Other True Tales of Madness, Love, and the History of the World from the Periodic Table of the Elements",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 9,
+            "bookId": 366,
+            "title": "John Adams",
+            "academic": false,
+            "subjects": [
+              "history",
+              "biography",
+              "non-fiction"
+            ],
+            "slip": "Because you rated The Disappearing Spoon: And Other True Tales of Madness, Love, and the History of the World from the Periodic Table of the Elements",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 10,
+            "bookId": 1235,
+            "title": "Cosmos",
+            "academic": false,
+            "subjects": [
+              "science",
+              "non-fiction",
+              "history"
+            ],
+            "slip": "Because you rated The Disappearing Spoon: And Other True Tales of Madness, Love, and the History of the World from the Periodic Table of the Elements",
+            "source": "CONTENT"
+          }
+        ],
+        "topRated": [
+          "Gödel, Escher, Bach: An Eternal Golden Braid (5★)",
+          "The Disappearing Spoon: And Other True Tales of Madness, Love, and the History of the World from the Periodic Table of the Elements (5★)",
+          "Howl's Moving Castle (4★)",
+          "The Origin of Species (4★)",
+          "Beauty: A Retelling of the Story of Beauty and the Beast (4★)"
+        ]
+      }
+    ],
+    "newPatrons": {
+      "contentOnlyDemo": {
+        "path": "content-only",
+        "basedOn": 2,
+        "picked": [],
+        "items": [
+          {
+            "rank": 1,
+            "title": "Iceberg",
+            "academic": false,
+            "slip": "Because you rated Raise the Titanic!",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 2,
+            "title": "Cinder",
+            "academic": false,
+            "slip": "Similar to Scarlet you borrowed",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 3,
+            "title": "Trojan Odyssey",
+            "academic": false,
+            "slip": "Because you rated Raise the Titanic!",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 4,
+            "title": "Valhalla Rising",
+            "academic": false,
+            "slip": "Because you rated Raise the Titanic!",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 5,
+            "title": "Inca Gold",
+            "academic": false,
+            "slip": "Because you rated Raise the Titanic!",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 6,
+            "title": "Atlantis Found",
+            "academic": false,
+            "slip": "Because you rated Raise the Titanic!",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 7,
+            "title": "Pacific Vortex!",
+            "academic": false,
+            "slip": "Because you rated Raise the Titanic!",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 8,
+            "title": "The Son of Neptune",
+            "academic": false,
+            "slip": "Similar to Scarlet you borrowed",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 9,
+            "title": "The No. 1 Ladies' Detective Agency",
+            "academic": false,
+            "slip": "Because you rated Raise the Titanic!",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 10,
+            "title": "A Storm of Swords",
+            "academic": false,
+            "slip": "Because you rated Raise the Titanic!",
+            "source": "CONTENT"
+          }
+        ]
+      },
+      "onboardingPicks": {
+        "path": "genres",
+        "basedOn": 0,
+        "picked": [
+          "computer-science",
+          "statistics"
+        ],
+        "items": [
+          {
+            "rank": 1,
+            "title": "Biostatistics",
+            "academic": true,
+            "slip": "Matches your interest in statistics",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 2,
+            "title": "Explorations in computing",
+            "academic": true,
+            "slip": "Matches your interest in computer science",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 3,
+            "title": "Statistical concepts",
+            "academic": true,
+            "slip": "Matches your interest in statistics",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 4,
+            "title": "Elementary statistics in social research",
+            "academic": true,
+            "slip": "Matches your interest in statistics",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 5,
+            "title": "Bayesian data analysis",
+            "academic": true,
+            "slip": "Matches your interest in statistics",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 6,
+            "title": "Statistics for business and economics",
+            "academic": true,
+            "slip": "Matches your interest in statistics",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 7,
+            "title": "Computer science illuminated",
+            "academic": true,
+            "slip": "Matches your interest in computer science",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 8,
+            "title": "Graphs, Networks and Algorithms",
+            "academic": true,
+            "slip": "Matches your interest in computer science",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 9,
+            "title": "Dictionary of computing",
+            "academic": true,
+            "slip": "Matches your interest in computer science",
+            "source": "CONTENT"
+          },
+          {
+            "rank": 10,
+            "title": "Research design and statistical analysis",
+            "academic": true,
+            "slip": "Matches your interest in statistics",
+            "source": "CONTENT"
+          }
+        ]
+      }
+    }
+  }
+}
