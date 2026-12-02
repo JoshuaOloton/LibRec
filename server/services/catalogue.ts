@@ -8,12 +8,19 @@ export const PAGE_SIZE = 24;
 
 const bookSelect = { id: true, title: true, author: true, genres: true, coverUrl: true } as const;
 
-/** Every genre in the catalogue with its book count, most common first. */
+/**
+ * Every genre in the catalogue with its book count, most common first. `academic` is true when every book with the
+ * genre comes from the academic shelf (source = 'academic'), which the catalogue shows as its own group, first.
+ */
 export const getGenres = cache(async () => {
-  const rows = await prisma.$queryRaw<{ genre: string; count: bigint }[]>`
-    SELECT g AS genre, COUNT(*) AS count FROM books, unnest(genres) AS g GROUP BY g ORDER BY count DESC, g`;
-  return rows.map((r) => ({ genre: r.genre, count: Number(r.count) }));
+  const rows = await prisma.$queryRaw<{ genre: string; count: bigint; academic: boolean }[]>`
+    SELECT g AS genre, COUNT(*) AS count, bool_and(b.source = 'academic') AS academic
+    FROM books b, unnest(b.genres) AS g GROUP BY g ORDER BY count DESC, g`;
+  return rows.map((r) => ({ genre: r.genre, count: Number(r.count), academic: r.academic }));
 });
+
+/** Books on the academic shelf (the "All academic" filter and its count). */
+export const countAcademicBooks = cache(() => prisma.book.count({ where: { source: "academic" } }));
 
 /** Landing page: the books with the most ratings (a plain count, no engine involved) and the catalogue size. */
 export async function getLandingBooks(take = 6) {
@@ -33,13 +40,13 @@ export async function getLandingBooks(take = 6) {
   return { total, popular };
 }
 
-export type CatalogueQuery = { q?: string; genre?: string; page?: number };
+export type CatalogueQuery = { q?: string; genre?: string; source?: "academic"; page?: number };
 
 /**
  * Browse and search (FR2). One query box matches title or author (case-insensitive substring)
  * or a genre whose label contains the text; `genre` narrows to an exact genre.
  */
-export async function searchBooks({ q, genre, page = 1 }: CatalogueQuery) {
+export async function searchBooks({ q, genre, source, page = 1 }: CatalogueQuery) {
   const text = q?.trim();
   const and: Prisma.BookWhereInput[] = [];
 
@@ -57,6 +64,7 @@ export async function searchBooks({ q, genre, page = 1 }: CatalogueQuery) {
     });
   }
   if (genre) and.push({ genres: { has: genre } });
+  if (source) and.push({ source });
 
   const where: Prisma.BookWhereInput = and.length ? { AND: and } : {};
   const [total, books] = await Promise.all([
