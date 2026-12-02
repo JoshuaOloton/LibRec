@@ -61,6 +61,25 @@ The data is not in the repository (`data/` is git-ignored).
    `book_tags.csv`, `tags.csv` and `to_read.csv` in `data/raw/`. Never modify these files.
 2. Run the data pipeline (below) to produce `data/processed/books_clean.csv`, `interactions_clean.csv` and
    `cleaning_report.md`. The seed and the evaluation read those two CSVs.
+3. Optional, the academic shelf (about 400 educational books from Open Library, no interactions). It is kept apart from
+   the goodbooks files and never read by the evaluation:
+
+   ```bash
+   python3 scripts/data/academic/fetch_academic.py      # writes data/academic/academic_books.csv (+ provenance, summary)
+   python3 scripts/data/academic/sample_check.py        # 5 random books per subject, for an eyeball check
+   npm run db:seed-academic                             # add the books to an existing database (no interactions)
+   npm run db:features                                  # refit TF-IDF so they can be recommended
+   npx tsx scripts/academic-report.ts                   # item cold-start check -> results/academic-shelf.json
+   ```
+
+   Results and method: `docs/ACADEMIC_SHELF.md`. The evaluation does not read these books and refuses to run if one
+   appears in its input.
+
+   `data/academic/` is git-ignored, and so is its response cache `data/academic/cache/` (one JSON file per Open Library
+   request). **To rebuild the CSVs from the cache**, run `fetch_academic.py` again on the same machine: every request is
+   answered from the cache, so it makes no network calls and writes identical files (ids start at 100001 and follow
+   discovery order). On a fresh clone the cache is empty, so the same command refetches everything at 0.5 s per request
+   (about 40 minutes) and may return slightly different books if Open Library has changed since.
 
 ## Data pipeline
 
@@ -163,3 +182,6 @@ A single long-running Node server plus Postgres (`next build`, `next start`, or 
 **not** Vercel serverless: the engine keeps the fitted matrices in memory, and a cold start would rebuild them on every
 request. Run one server instance (the in-memory cache is per process). Use a hosted Postgres (for example Supabase) for
 `DATABASE_URL`.
+
+To update an already-initialised hosted database after a merge (migration, academic books, feature refit, with a
+snapshot first), follow [docs/DEPLOY.md](docs/DEPLOY.md).
