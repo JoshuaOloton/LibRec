@@ -13,6 +13,7 @@
     "db:down": "docker compose down",
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
+    "db:seed-academic": "tsx prisma/seed-academic.ts",
     "db:reset-demo": "tsx prisma/reset-demo.ts",
     "db:features": "tsx scripts/precompute-features.ts"
   },

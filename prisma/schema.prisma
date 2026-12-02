@@ -28,6 +28,13 @@ enum SourceComponent {
   HYBRID
 }
 
+/// Where a catalogue entry came from. `dataset` = goodbooks-10k (the evaluated benchmark); `academic` = the
+/// academic shelf from Open Library, which has no interactions and is never part of the evaluation.
+enum BookSource {
+  dataset
+  academic
+}
+
 /// Patron and administrator accounts.
 model User {
   id           Int      @id @default(autoincrement()) @map("user_id")
@@ -54,6 +61,7 @@ model Book {
   isbn            String?  @db.VarChar(10)
   coverUrl        String?  @map("cover_url")      // null -> UI shows a generated fallback cover
   contentText     String   @map("content_text")   // prepared TF-IDF input
+  source          BookSource @default(dataset)    // academic = no interactions, never evaluated (docs/ACADEMIC_SHELF.md)
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 

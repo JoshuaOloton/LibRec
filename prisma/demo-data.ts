@@ -1,5 +1,5 @@
 // Shared by prisma/seed.ts and prisma/reset-demo.ts, so the reset restores exactly what the seed created.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse } from "csv-parse/sync";
 import type { Prisma } from "@prisma/client";
@@ -40,6 +40,31 @@ export function loadBooks(): BookRow[] {
     coverUrl: r.cover_url || null,
     contentText: r.content_text,
   }));
+}
+
+/**
+ * The academic shelf (scripts/data/academic/, written to data/academic/academic_books.csv). Optional: returns [] when
+ * the file has not been built. These books have no interactions and are never read by the evaluation harness.
+ */
+export function loadAcademicBooks(): BookRow[] {
+  const file = resolve(process.cwd(), "data/academic/academic_books.csv");
+  if (!existsSync(file)) return [];
+  const rows: Record<string, string>[] = parse(readFileSync(file), { columns: true, skip_empty_lines: true });
+  return rows.map((r) => {
+    if (r.source !== "academic") throw new Error(`academic_books.csv row ${r.book_id} has source "${r.source}"`);
+    return {
+      id: Number(r.book_id),
+      title: r.title,
+      author: r.author,
+      genres: r.genres ? r.genres.split("|") : [],
+      description: r.description || null,
+      publicationYear: r.publication_year ? Math.trunc(Number(r.publication_year)) : null,
+      isbn: r.isbn || null,
+      coverUrl: r.cover_url || null,
+      contentText: r.content_text,
+      source: "academic" as const,
+    };
+  });
 }
 
 export function loadInteractions(bookIds: Set<number>) {

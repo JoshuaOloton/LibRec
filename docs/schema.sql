@@ -5,6 +5,7 @@
 CREATE TYPE role AS ENUM ('PATRON', 'ADMIN');
 CREATE TYPE interaction_type AS ENUM ('BORROW', 'RATE');
 CREATE TYPE source_component AS ENUM ('CONTENT', 'COLLABORATIVE', 'HYBRID');
+CREATE TYPE book_source AS ENUM ('dataset', 'academic');
 
 -- 1. USERS: patron and administrator accounts
 CREATE TABLE users (
@@ -27,6 +28,7 @@ CREATE TABLE books (
     isbn              VARCHAR(10),
     cover_url         TEXT,
     content_text      TEXT        NOT NULL,          -- TF-IDF input: genres + author + description
+    source            book_source NOT NULL DEFAULT 'dataset', -- 'academic' = academic shelf (no interactions, never evaluated)
     created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
 );

@@ -9,6 +9,7 @@ import {
   DEMO_COLD,
   DEMO_HEAVY,
   DEMO_PASSWORD,
+  loadAcademicBooks,
   loadBooks,
   loadInteractions,
 } from "./demo-data";
@@ -47,6 +48,9 @@ async function main() {
     // Dataset users are not loginable: each gets a hash of a random secret nobody knows.
     const unusableHash = await bcrypt.hash(randomBytes(32).toString("hex"), 10);
     await prisma.book.createMany({ data: books });
+    // The academic shelf (if built) rides along: books only, no interactions, never evaluated.
+    const academic = loadAcademicBooks();
+    if (academic.length) await prisma.book.createMany({ data: academic });
     for (let i = 0; i < userIds.length; i += BATCH) {
       await prisma.user.createMany({
         data: userIds.slice(i, i + BATCH).map((id) => ({
@@ -91,7 +95,7 @@ async function main() {
     ]);
     const extraInteractions = demo.cold.length + demo.heavy.length;
     console.log("\nRow counts            actual   expected (cleaning_report.md + extras)");
-    console.log(`books                 ${b}     ${books.length}`);
+    console.log(`books                 ${b}     ${books.length} dataset + ${academic.length} academic = ${books.length + academic.length}`);
     console.log(`users                 ${u}     ${userIds.length} dataset + 1 admin + 2 demo = ${userIds.length + 3}`);
     console.log(`interactions          ${inter}    ${interactions.length} dataset + ${extraInteractions} demo = ${interactions.length + extraInteractions}`);
     console.log(`book_features         ${bf}        (filled by precompute-features.ts)`);
