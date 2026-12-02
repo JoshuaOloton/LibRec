@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T09:08:33.729Z",
+  "generatedAt": "2026-12-02T10:36:25.548Z",
   "n": 10,
   "matchRule": "a neighbour is a match if it shares any academic subject with the query book; goodbooks books never match",
   "baseline": {
@@ -8,128 +8,128 @@
     "pools": "academicOnly: the other academic books; allCatalogue: the whole catalogue (excluding the query)"
   },
   "catalogue": {
-    "books": 1380,
-    "academic": 380,
+    "books": 1372,
+    "academic": 372,
     "dataset": 1000
   },
   "partA": {
     "overall": {
-      "books": 380,
-      "app": 0.5013157894736847,
-      "appSd": 0.26882595376484936,
-      "appAcademicShare": 0.9042105263157888,
-      "academicOnly": 0.5434210526315794,
-      "baselineAcademic": 0.08972368421052626,
-      "baselineAll": 0.024544210526315842
+      "books": 372,
+      "app": 0.5034946236559144,
+      "appSd": 0.27059611238099274,
+      "appAcademicShare": 0.9016129032258058,
+      "academicOnly": 0.5462365591397854,
+      "baselineAcademic": 0.09014086021505373,
+      "baselineAll": 0.024224462365591455
     },
     "bySubject": {
       "accounting": {
         "books": 37,
-        "app": 0.6567567567567568,
-        "appSd": 0.2814057376621684,
+        "app": 0.6621621621621623,
+        "appSd": 0.28318756186526833,
         "appAcademicShare": 0.9378378378378376,
-        "academicOnly": 0.6891891891891895,
-        "baselineAcademic": 0.0961837837837836,
-        "baselineAll": 0.02574864864864871
+        "academicOnly": 0.6972972972972975,
+        "baselineAcademic": 0.09767297297297277,
+        "baselineAll": 0.02610810810810818
       },
       "biology": {
         "books": 34,
         "app": 0.4970588235294117,
-        "appSd": 0.28013556687589136,
+        "appSd": 0.2822907314117809,
         "appAcademicShare": 0.8117647058823529,
         "academicOnly": 0.5882352941176471,
-        "baselineAcademic": 0.09169411764705869,
-        "baselineAll": 0.02540294117647066
+        "baselineAcademic": 0.09426470588235278,
+        "baselineAll": 0.025664705882353017
       },
       "business-management": {
-        "books": 25,
-        "app": 0.608,
-        "appSd": 0.2019075696121041,
-        "appAcademicShare": 0.9479999999999997,
-        "academicOnly": 0.632,
-        "baselineAcademic": 0.06432400000000042,
-        "baselineAll": 0.01719999999999998
+        "books": 24,
+        "app": 0.6041666666666666,
+        "appSd": 0.20319013727063126,
+        "appAcademicShare": 0.9416666666666665,
+        "academicOnly": 0.6249999999999999,
+        "baselineAcademic": 0.06263333333333376,
+        "baselineAll": 0.01641666666666664
       },
       "chemistry": {
         "books": 37,
-        "app": 0.5945945945945946,
-        "appSd": 0.30087460099770064,
+        "app": 0.6027027027027027,
+        "appSd": 0.29201073656677473,
         "appAcademicShare": 0.9459459459459459,
-        "academicOnly": 0.6270270270270271,
-        "baselineAcademic": 0.10055945945945921,
-        "baselineAll": 0.02777297297297306
+        "academicOnly": 0.6297297297297297,
+        "baselineAcademic": 0.10359189189189161,
+        "baselineAll": 0.027654054054054147
       },
       "computer-science": {
         "books": 29,
         "app": 0.4586206896551725,
         "appSd": 0.18031171695410136,
-        "appAcademicShare": 0.9724137931034482,
-        "academicOnly": 0.47241379310344833,
-        "baselineAcademic": 0.08670344827586209,
-        "baselineAll": 0.024475862068965574
+        "appAcademicShare": 0.9689655172413792,
+        "academicOnly": 0.47586206896551725,
+        "baselineAcademic": 0.08880689655172412,
+        "baselineAll": 0.024193103448275913
       },
       "economics": {
         "books": 34,
         "app": 0.5235294117647061,
-        "appSd": 0.2818325567031342,
-        "appAcademicShare": 0.7852941176470586,
+        "appSd": 0.2774983740377282,
+        "appAcademicShare": 0.7794117647058821,
         "academicOnly": 0.635294117647059,
-        "baselineAcademic": 0.08705588235294108,
-        "baselineAll": 0.023564705882352988
+        "baselineAcademic": 0.08897058823529398,
+        "baselineAll": 0.023897058823529462
       },
       "electrical-engineering": {
         "books": 32,
-        "app": 0.5468749999999999,
-        "appSd": 0.2155029750561799,
+        "app": 0.54375,
+        "appSd": 0.21393019663492593,
         "appAcademicShare": 0.990625,
-        "academicOnly": 0.5562499999999999,
-        "baselineAcademic": 0.0866406249999999,
-        "baselineAll": 0.023656250000000045
+        "academicOnly": 0.553125,
+        "baselineAcademic": 0.08875624999999991,
+        "baselineAll": 0.023756250000000048
       },
       "engineering": {
         "books": 31,
-        "app": 0.27096774193548384,
-        "appSd": 0.23971309015445494,
-        "appAcademicShare": 0.9258064516129032,
+        "app": 0.26774193548387093,
+        "appSd": 0.24136707421711234,
+        "appAcademicShare": 0.9225806451612902,
         "academicOnly": 0.27741935483870966,
-        "baselineAcademic": 0.08691290322580643,
-        "baselineAll": 0.023645161290322632
+        "baselineAcademic": 0.08892580645161285,
+        "baselineAll": 0.023670967741935525
       },
       "mathematics": {
-        "books": 31,
-        "app": 0.37741935483870964,
-        "appSd": 0.29178722546786817,
-        "appAcademicShare": 0.8903225806451613,
-        "academicOnly": 0.3967741935483871,
-        "baselineAcademic": 0.09813870967741925,
-        "baselineAll": 0.02708709677419362
+        "books": 30,
+        "app": 0.38666666666666666,
+        "appSd": 0.29211869733608864,
+        "appAcademicShare": 0.8833333333333334,
+        "academicOnly": 0.4066666666666667,
+        "baselineAcademic": 0.09683999999999987,
+        "baselineAll": 0.026336666666666737
       },
       "physics": {
         "books": 31,
-        "app": 0.46129032258064506,
-        "appSd": 0.22756305991210243,
+        "app": 0.4580645161290321,
+        "appSd": 0.2247579343032367,
         "appAcademicShare": 0.8290322580645161,
         "academicOnly": 0.5451612903225808,
-        "baselineAcademic": 0.09632258064516117,
-        "baselineAll": 0.02627096774193555
+        "baselineAcademic": 0.09681935483870954,
+        "baselineAll": 0.026190322580645232
       },
       "programming": {
         "books": 40,
-        "app": 0.51,
-        "appSd": 0.24786265841368157,
+        "app": 0.515,
+        "appSd": 0.2517120862393667,
         "appAcademicShare": 0.9499999999999998,
-        "academicOnly": 0.5325,
-        "baselineAcademic": 0.11080249999999961,
-        "baselineAll": 0.03029500000000011
+        "academicOnly": 0.5375,
+        "baselineAcademic": 0.11333499999999959,
+        "baselineAll": 0.030535000000000107
       },
       "statistics": {
-        "books": 36,
-        "app": 0.5527777777777776,
-        "appSd": 0.2613001679635468,
-        "appAcademicShare": 0.8805555555555554,
-        "academicOnly": 0.6083333333333332,
-        "baselineAcademic": 0.10262777777777748,
-        "baselineAll": 0.02808055555555564
+        "books": 30,
+        "app": 0.5700000000000001,
+        "appSd": 0.28302552583797463,
+        "appAcademicShare": 0.8699999999999999,
+        "academicOnly": 0.6300000000000001,
+        "baselineAcademic": 0.09011666666666665,
+        "baselineAll": 0.02401666666666671
       }
     }
   },
@@ -139,9 +139,9 @@
     "shelves": {
       "all": {
         "patrons": 400,
-        "withAcademic": 31,
-        "shareWithAcademic": 0.0775,
-        "academicSlotShare": 0.014249999999999994
+        "withAcademic": 30,
+        "shareWithAcademic": 0.075,
+        "academicSlotShare": 0.013999999999999995
       },
       "content-only": {
         "patrons": 0,
@@ -151,9 +151,9 @@
       },
       "weighted": {
         "patrons": 400,
-        "withAcademic": 31,
-        "shareWithAcademic": 0.0775,
-        "academicSlotShare": 0.014249999999999994
+        "withAcademic": 30,
+        "shareWithAcademic": 0.075,
+        "academicSlotShare": 0.013999999999999995
       }
     },
     "examples": [
@@ -360,7 +360,7 @@
           },
           {
             "rank": 5,
-            "bookId": 100271,
+            "bookId": 100264,
             "title": "The Wellsprings of Life",
             "academic": true,
             "subjects": [
@@ -384,7 +384,7 @@
           },
           {
             "rank": 7,
-            "bookId": 100274,
+            "bookId": 100267,
             "title": "Climbing Mount Improbable",
             "academic": true,
             "subjects": [
@@ -408,7 +408,7 @@
           },
           {
             "rank": 9,
-            "bookId": 100196,
+            "bookId": 100189,
             "title": "A Briefer History of Time",
             "academic": true,
             "subjects": [
@@ -484,7 +484,7 @@
           },
           {
             "rank": 4,
-            "bookId": 100277,
+            "bookId": 100270,
             "title": "Evolution",
             "academic": true,
             "subjects": [
@@ -534,7 +534,7 @@
           },
           {
             "rank": 8,
-            "bookId": 100226,
+            "bookId": 100219,
             "title": "Uncle Tungsten",
             "academic": true,
             "subjects": [
@@ -667,16 +667,16 @@
         "items": [
           {
             "rank": 1,
-            "title": "Biostatistics",
+            "title": "Explorations in computing",
             "academic": true,
-            "slip": "Matches your interest in statistics",
+            "slip": "Matches your interest in computer science",
             "source": "CONTENT"
           },
           {
             "rank": 2,
-            "title": "Explorations in computing",
+            "title": "Biostatistics",
             "academic": true,
-            "slip": "Matches your interest in computer science",
+            "slip": "Matches your interest in statistics",
             "source": "CONTENT"
           },
           {
@@ -709,9 +709,9 @@
           },
           {
             "rank": 7,
-            "title": "Computer science illuminated",
+            "title": "Research design and statistical analysis",
             "academic": true,
-            "slip": "Matches your interest in computer science",
+            "slip": "Matches your interest in statistics",
             "source": "CONTENT"
           },
           {
@@ -723,14 +723,14 @@
           },
           {
             "rank": 9,
-            "title": "Dictionary of computing",
+            "title": "Computer science illuminated",
             "academic": true,
             "slip": "Matches your interest in computer science",
             "source": "CONTENT"
           },
           {
             "rank": 10,
-            "title": "Research design and statistical analysis",
+            "title": "Statistical methods for the social sciences",
             "academic": true,
             "slip": "Matches your interest in statistics",
             "source": "CONTENT"

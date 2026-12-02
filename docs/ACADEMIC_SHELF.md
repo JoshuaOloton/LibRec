@@ -1,6 +1,6 @@
 # Academic shelf
 
-A second, separate part of the catalogue: **380 educational books** from Open Library, in 12 subjects, with **no
+A second, separate part of the catalogue: **372 educational books** from Open Library, in 12 subjects, with **no
 interactions at all**. It exists to show the system's answer to **item cold-start**: a book nobody has rated can still be
 recommended, because the content component only needs its text. It is **not part of the benchmark**. The evaluation
 reproduces its saved results exactly (see "The evaluation is unchanged").
@@ -16,23 +16,24 @@ numbers in this file (`results/academic-shelf.json`).
 | programming | 40 |
 | accounting | 37 |
 | chemistry | 37 |
-| statistics | 36 |
 | biology | 34 |
 | economics | 34 |
 | electrical-engineering | 32 |
 | engineering | 31 |
-| mathematics | 31 |
 | physics | 31 |
+| mathematics | 30 |
+| statistics | 30 |
 | computer-science | 29 |
-| business-management | 25 |
-| **Unique books** | **380** (16 carry more than one subject) |
+| business-management | 24 |
+| **Unique books** | **372** (16 carry more than one subject) |
 
 - **Source and filters.** Open Library subjects API, then each work's description. A book is kept only if it has a title, an
   author and a cleaned description of at least 30 words, is not already in the goodbooks catalogue (normalised title +
   first author), and passes the screens below. Descriptions are cleaned with the same rules as `build_text.py`
   (copied, and checked: 0 differences on the 963 goodbooks descriptions).
-- **Curation.** 3,138 distinct works were examined. The curator removed 108 by hand (43 proceedings or conference
-  volumes, non-English titles, fiction, off-subject history and humanities, biography and self-help); automatic
+- **Curation.** 3,138 distinct works were examined. The curator removed 116 by hand (43 proceedings or conference
+  volumes, 8 government reports, data publications and bibliographies with a corporate author, non-English titles,
+  fiction, off-subject history and humanities, biography and self-help); automatic
   screens rejected 111 non-English titles and 53 proceedings volumes among new candidates. Full numbers:
   `docs/DECISIONS.md`, 2026-12-02. Exclusions are in `scripts/data/academic/exclusions.csv`, keyed by Open Library
   work key, with a reason.
@@ -41,7 +42,7 @@ numbers in this file (`results/academic-shelf.json`).
   `scripts/data/academic/year_nulls.csv`. A second rule nulls any year outside 1450–2026; it changed nothing.
 - **Genres** are the subject(s) a book was found under, as new slugs that do not collide with the goodbooks whitelist.
 - **Ids** start at 100001; goodbooks ids are at most 10,000.
-- **Business management has 25 books, not 40.** Open Library has few described works under that subject, and the
+- **Business management has 24 books, not 40.** Open Library has few described works under that subject, and the
   curator chose not to widen it.
 
 ## How it fits the app
@@ -50,11 +51,11 @@ numbers in this file (`results/academic-shelf.json`).
 |---|---|
 | Schema | `Book.source` (`dataset` \| `academic`, default `dataset`), migration `20261202100000_book_source`. |
 | Seed | `npm run db:seed-academic` adds the books to an existing database (rerunnable, `--reset` replaces them); `db:seed` includes them when the CSV exists. No interactions are created. |
-| Features | `npm run db:features` fits TF-IDF over **all** 1,380 books, so academic books get a vector and can be recommended. |
-| Catalogue | An **Academic** group of subject chips comes first, with "All academic (380)", then the goodbooks subjects under "Fiction and general". A book with no cover (or a cover that fails to load) gets the typographic fallback cover. |
+| Features | `npm run db:features` fits TF-IDF over **all** 1,372 books, so academic books get a vector and can be recommended. |
+| Catalogue | An **Academic** group of subject chips comes first, with "All academic (372)", then the goodbooks subjects under "Fiction and general". A book with no cover (or a cover that fails to load) gets the typographic fallback cover. |
 | Evaluation | Unchanged, and guarded: `scripts/evaluate.ts` and `scripts/significance.ts` call `assertDatasetOnly`, which throws if an academic book id ever appears in the books or interactions they read. |
 
-One consequence to keep in mind: the live app fits its vocabulary and IDF over 1,380 books (6,287 terms), while the
+One consequence to keep in mind: the live app fits its vocabulary and IDF over 1,372 books (6,275 terms), while the
 evaluation fits over the 1,000 goodbooks books (5,163 terms). The evaluated numbers describe the goodbooks catalogue,
 not the app as it now runs.
 
@@ -62,7 +63,8 @@ not the app as it now runs.
 
 Re-ran `npx tsx scripts/evaluate.ts --configs content,collab,hybrid,hybrid-tuned,popular --seeds 1,2,3,4,5 --n 10`
 (the command in `results/RESULTS.md`) after the migration, with the academic books seeded and featured, and again
-after the final review (380 books seeded, 1,380 featured). The second run is the one reported below. The main results
+after each later change to the list (the last one: 372 books seeded, 1,372 featured). The last run is the one reported
+below. The main results
 were written to a scratch directory; the weight sweep is always written to `results/sweep-validation.*` whatever
 `--out` says, so it was compared there with the committed version and the tracked file restored. Compared with the
 saved files:
@@ -79,38 +81,38 @@ F1@10 for the tuned hybrid is **0.05478** (0.0548) in both. That is expected, be
 
 ## Item cold-start check: "More like this" for books nobody has rated
 
-For each of the 380 academic books, the top-10 books closest by TF-IDF cosine (what the book page shows, with N = 10).
+For each of the 372 academic books, the top-10 books closest by TF-IDF cosine (what the book page shows, with N = 10).
 **A neighbour is a subject match if it shares ANY subject with the book.** Goodbooks books have no academic subject,
 so they never match.
 
 **Random baseline, computed empirically:** for each book, 1,000 random draws of 10 academic books (excluding the book
 itself), same rule, seed 2026. It is about 9%, not 1/12, because of overlap and uneven subject sizes. A second baseline
-draws from the whole 1,380-book catalogue.
+draws from the whole 1,372-book catalogue.
 
 | Subject | Books | App list: share in the same subject | Share that are academic at all | Academic-only list | Random: academic pool | Random: whole catalogue |
 |---|---:|---:|---:|---:|---:|---:|
-| accounting | 37 | 65.7% | 93.8% | 68.9% | 9.6% | 2.6% |
-| biology | 34 | 49.7% | 81.2% | 58.8% | 9.2% | 2.5% |
-| business-management | 25 | 60.8% | 94.8% | 63.2% | 6.4% | 1.7% |
-| chemistry | 37 | 59.5% | 94.6% | 62.7% | 10.1% | 2.8% |
-| computer-science | 29 | 45.9% | 97.2% | 47.2% | 8.7% | 2.4% |
-| economics | 34 | 52.4% | 78.5% | 63.5% | 8.7% | 2.4% |
-| electrical-engineering | 32 | 54.7% | 99.1% | 55.6% | 8.7% | 2.4% |
-| engineering | 31 | 27.1% | 92.6% | 27.7% | 8.7% | 2.4% |
-| mathematics | 31 | 37.7% | 89.0% | 39.7% | 9.8% | 2.7% |
-| physics | 31 | 46.1% | 82.9% | 54.5% | 9.6% | 2.6% |
-| programming | 40 | 51.0% | 95.0% | 53.3% | 11.1% | 3.0% |
-| statistics | 36 | 55.3% | 88.1% | 60.8% | 10.3% | 2.8% |
-| **Overall (each book once)** | **380** | **50.1%** (SD 26.9 across books) | **90.4%** | **54.3%** | **9.0%** | **2.5%** |
+| accounting | 37 | 66.2% | 93.8% | 69.7% | 9.8% | 2.6% |
+| biology | 34 | 49.7% | 81.2% | 58.8% | 9.4% | 2.6% |
+| business-management | 24 | 60.4% | 94.2% | 62.5% | 6.3% | 1.6% |
+| chemistry | 37 | 60.3% | 94.6% | 63.0% | 10.4% | 2.8% |
+| computer-science | 29 | 45.9% | 96.9% | 47.6% | 8.9% | 2.4% |
+| economics | 34 | 52.4% | 77.9% | 63.5% | 8.9% | 2.4% |
+| electrical-engineering | 32 | 54.4% | 99.1% | 55.3% | 8.9% | 2.4% |
+| engineering | 31 | 26.8% | 92.3% | 27.7% | 8.9% | 2.4% |
+| mathematics | 30 | 38.7% | 88.3% | 40.7% | 9.7% | 2.6% |
+| physics | 31 | 45.8% | 82.9% | 54.5% | 9.7% | 2.6% |
+| programming | 40 | 51.5% | 95.0% | 53.8% | 11.3% | 3.1% |
+| statistics | 30 | 57.0% | 87.0% | 63.0% | 9.0% | 2.4% |
+| **Overall (each book once)** | **372** | **50.3%** (SD 27.1 across books) | **90.2%** | **54.6%** | **9.0%** | **2.4%** |
 
 Subject rows count a book under each of its subjects. "App list" is the list the app actually serves (neighbours from
 the whole catalogue). "Academic-only list" ranks only academic books, the same pool as the first random baseline, so it
 is the like-for-like comparison.
 
-**Reading it.** About half of a book's ten neighbours share a subject with it (50.1%), against 9.0% for random academic
-books: about **5.6 times** the baseline (6.1 times for the academic-only list), and about 20 times the whole-catalogue
-baseline. 90.4% of neighbours are themselves academic, so goodbooks books rarely crowd the list. The weakest subject is
-engineering (27.1%) and the strongest is accounting (65.7%).
+**Reading it.** About half of a book's ten neighbours share a subject with it (50.3%), against 9.0% for random academic
+books: about **5.6 times** the baseline (6.1 times for the academic-only list), and about 21 times the whole-catalogue
+baseline. 90.2% of neighbours are themselves academic, so goodbooks books rarely crowd the list. The weakest subject is
+engineering (26.8%) and the strongest is accounting (66.2%).
 
 **Caveats, so the number is not over-read.**
 - It measures topical coherence, not usefulness. There are no interactions for these books, so no ground truth exists
@@ -120,9 +122,10 @@ engineering (27.1%) and the strongest is accounting (65.7%).
 - The rule is strict about slugs. A neighbour in `electrical-engineering` is not a match for an `engineering` book unless
   it also carries `engineering`, and `statistics` and `mathematics` are separate. That understates how related the
   neighbours often are, and is the main reason engineering scores low.
-- The final review removed the last 13 proceedings volumes (the ones that were reviewed by hand but whose descriptions
-  still said "papers presented at" a conference). Before it, the 393-book list scored 49.1% against the same 9.0%
-  baseline, so removing them moved the result by one point. One book that came from conference papers may remain:
+- The final review removed 13 proceedings volumes (reviewed by hand, but their descriptions still described conference
+  papers), and a last pass removed 8 government reports, data publications and bibliographies with a corporate author.
+  The list scored 49.1% at 393 books and 50.1% at 380 before this pass, against the same 9.0% baseline, so these
+  removals moved the result by about a point. One book that came from conference papers may remain:
   *Developing Capabilities Among Small and Medium-Sized Enterprises* ("case studies originally presented at several
   international conferences"), which was kept as a case-study text.
 
@@ -131,7 +134,7 @@ engineering (27.1%) and the strongest is accounting (65.7%).
 Shelves were computed with the live engine and **no log rows written** (`getShelf(..., { log: false })`).
 
 **400 goodbooks patrons** (seeded sample, seed 42, all on the weighted path because every goodbooks patron has at least
-3 ratings): **31 (7.75%)** have at least one academic book on their shelf, and academic books fill **1.4%** of all shelf
+3 ratings): **30 (7.5%)** have at least one academic book on their shelf, and academic books fill **1.4%** of all shelf
 slots. Academic books can only come through the content component (they have no ratings, so CF contributes 0 under the
 item cold-start rule of 2026-10-13), and the served weights are 0.8 content / 0.2 collaborative.
 

@@ -11,8 +11,8 @@ It is a checklist: run the steps in order, and stop at the first one that does n
 | Step | Effect on the hosted database |
 |---|---|
 | `prisma migrate deploy` | Adds the `BookSource` enum and a `books.source` column (`NOT NULL DEFAULT 'dataset'`). Additive: every existing book becomes `dataset`, nothing is dropped or rewritten. |
-| `db:seed-academic` | Inserts 380 books with `source = 'academic'`, ids from 100001. **No interactions are created.** It skips ids that already exist, so it is safe to rerun. |
-| `db:features` | Refits TF-IDF over **all** books (1,380) and replaces every `book_features` row (delete and recreate in one transaction, so the app never sees a half-written set). **This changes the vector of every goodbooks book too**, because the vocabulary and IDF now include the academic text (6,287 terms against 5,163). Shelves and "More like this" will shift slightly for every patron. |
+| `db:seed-academic` | Inserts 372 books with `source = 'academic'`, ids from 100001. **No interactions are created.** It skips ids that already exist, so it is safe to rerun. |
+| `db:features` | Refits TF-IDF over **all** books (1,372) and replaces every `book_features` row (delete and recreate in one transaction, so the app never sees a half-written set). **This changes the vector of every goodbooks book too**, because the vocabulary and IDF now include the academic text (6,275 terms against 5,163). Shelves and "More like this" will shift slightly for every patron. |
 
 The evaluation is not affected: it reads `data/processed/*.csv` and never touches the database, and it refuses to run if
 an academic book appears in its input.
@@ -76,8 +76,8 @@ npx tsx prisma/seed-academic.ts --dry-run   # reads and validates the CSV, touch
 npm run db:seed-academic
 ```
 
-Expected last lines: `inserted 380 (0 already present)` and `books: 1000 dataset + 380 academic` (the dataset count is
-higher if an admin has added books), then `380 books have no book_features row`.
+Expected last lines: `inserted 372 (0 already present)` and `books: 1000 dataset + 372 academic` (the dataset count is
+higher if an admin has added books), then `372 books have no book_features row`.
 
 ## 5. Refit the features
 
@@ -85,7 +85,7 @@ higher if an admin has added books), then `380 books have no book_features row`.
 npm run db:features
 ```
 
-Expected: `book_features: 1380 rows, vocabulary 6287 terms` (the row count includes any admin-added books).
+Expected: `book_features: 1372 rows, vocabulary 6275 terms` (the row count includes any admin-added books).
 
 ## 6. Restart the app and check
 
@@ -93,13 +93,13 @@ The server keeps the fitted vectors and the ratings index in memory, so **restar
 process). Then check in the database:
 
 ```sql
-select source, count(*) from books group by source;                          -- dataset ~1000, academic 380
+select source, count(*) from books group by source;                          -- dataset ~1000, academic 372
 select count(*) from book_features;                                          -- one row per book
 select count(*) from interactions i join books b using (book_id)
   where b.source = 'academic';                                               -- 0
 ```
 
-And in the app: `/catalogue` shows an **Academic** group first with "All academic (380)", and an academic book's page shows
+And in the app: `/catalogue` shows an **Academic** group first with "All academic (372)", and an academic book's page shows
 "More like this".
 
 ## Never run these against the hosted database
