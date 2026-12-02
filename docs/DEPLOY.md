@@ -27,7 +27,12 @@ You need, on the machine that runs the commands:
   "Data"; a fresh clone has no response cache, so that run takes about 40 minutes and may return slightly different
   books). `seed-academic` checks the CSV and refuses to run without it;
 - the hosted **direct** connection string (port 5432), not the pooled one (port 6543): migrations and `pg_dump` do not
-  work through a transaction pooler.
+  work through a transaction pooler. On Supabase, open the project, click **Connect**, and copy either the **Direct
+  connection** (`db.<project-ref>.supabase.co:5432`) or, if your network has no IPv6, the **Session pooler** string
+  (host `...pooler.supabase.com`, port **5432**, user `postgres.<project-ref>`). Both work for `migrate deploy`,
+  `pg_dump` and the seed scripts; the **Transaction pooler** (port 6543) does not. Replace `[YOUR-PASSWORD]` and
+  percent-encode special characters in it (`@` becomes `%40`). The Connect panel's layout changes now and then, so go by
+  the port and the pooler name, not the button labels.
 
 Set the URL in the shell for these commands only, and do not commit it:
 
@@ -86,6 +91,16 @@ npm run db:features
 ```
 
 Expected: `book_features: 1372 rows, vocabulary 6275 terms` (the row count includes any admin-added books).
+
+## Order against the app deploy
+
+The migration is additive, so the old app keeps working after step 3. The academic books are different: the **old**
+catalogue page would list them mixed in with the goodbooks books, with no Academic group. So:
+
+1. Steps 1-3 (snapshot, status, migrate deploy).
+2. Merge and deploy the new app code.
+3. Steps 4-5 (seed the academic books, refit the features).
+4. Step 6 (restart, check).
 
 ## 6. Restart the app and check
 
