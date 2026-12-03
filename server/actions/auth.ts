@@ -2,8 +2,10 @@
 
 import { AuthError } from "next-auth";
 import { z } from "zod";
-import { signIn } from "@/auth";
-import { EmailTakenError, registerUser } from "@/server/services/users";
+import { redirect } from "next/navigation";
+import { signIn, signOut } from "@/auth";
+import { landingFor } from "@/lib/roles";
+import { EmailTakenError, getRoleByEmail, registerUser } from "@/server/services/users";
 
 export type AuthFormState = {
   error?: string;
@@ -13,9 +15,9 @@ export type AuthFormState = {
 
 /**
  * Auth.js may hand back an absolute callbackUrl. Keep only its path, so the redirect always stays
- * on this site; anything unusable falls back to the catalogue.
+ * on this site; anything unusable falls back to `fallback` (none: the role's home, see lib/roles.ts).
  */
-function safeRedirect(value: FormDataEntryValue | null, fallback = "/catalogue") {
+function safeRedirect(value: FormDataEntryValue | null, fallback: string | null = null) {
   let to = typeof value === "string" ? value : "";
   if (/^https?:\/\//i.test(to)) {
     try {
@@ -36,16 +38,24 @@ const registerSchema = z.object({
   password: z.string().min(8, "Use at least 8 characters.").max(72, "Use 72 characters or fewer."), // bcrypt limit
 });
 
-async function signInAndRedirect(email: string, password: string, redirectTo: string): Promise<AuthFormState | never> {
+/**
+ * Signs in, then sends staff to the staff pages and members to the page they asked for (lib/roles.ts). The redirect
+ * is chosen after sign-in, because only then is the role known.
+ */
+async function signInAndRedirect(email: string, password: string, requested: string | null): Promise<AuthFormState | never> {
   try {
-    await signIn("credentials", { email, password, redirectTo });
+    await signIn("credentials", { email, password, redirect: false });
   } catch (err) {
     if (err instanceof AuthError) {
       return { error: "That email and password do not match an account. Check both and try again." };
     }
-    throw err; // the redirect itself is thrown and must propagate
+    throw err;
   }
-  return {};
+  redirect(landingFor(await getRoleByEmail(email), requested));
+}
+
+export async function logoutAction() {
+  await signOut({ redirectTo: "/" });
 }
 
 export async function loginAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {

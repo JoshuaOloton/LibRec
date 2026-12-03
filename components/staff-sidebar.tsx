@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { logoutAction } from "@/server/actions/auth";
 
 const icon = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 
@@ -37,7 +38,16 @@ const links = [
   },
 ];
 
-/** Staff navigation on the navy panel (`side`: kept in place across page transitions). The dark mode switch sits at the foot. */
+const logoutIcon = (
+  <svg {...icon}>
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+  </svg>
+);
+
+/**
+ * Staff navigation on the navy panel (`side`: kept in place across page transitions). The dark mode switch and Log
+ * out sit at the foot.
+ */
 export function StaffSidebar() {
   const pathname = usePathname();
   return (
@@ -56,8 +66,14 @@ export function StaffSidebar() {
           </Link>
         ))}
       </nav>
-      <div className="mt-auto border-t border-glass-line pt-4">
+      <div className="mt-auto flex flex-col gap-1 border-t border-glass-line pt-4">
         <ThemeToggle variant="sidebar" />
+        <form action={logoutAction}>
+          <button type="submit" className="sidebtn w-full">
+            {logoutIcon}
+            Log out
+          </button>
+        </form>
       </div>
     </aside>
   );

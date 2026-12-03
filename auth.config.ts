@@ -1,4 +1,5 @@
 import type { NextAuthConfig } from "next-auth";
+import { homeFor, isMemberOnlyPath, isStaffPath, MEMBER_HOME, STAFF_HOME } from "./lib/roles";
 
 /**
  * Edge-safe half of the Auth.js config (no Prisma, no bcrypt): it is imported by proxy.ts.
@@ -14,16 +15,18 @@ export const authConfig = {
       const path = nextUrl.pathname;
       const user = auth?.user;
 
-      if (path.startsWith("/admin")) {
+      if (isStaffPath(path)) {
         if (!user) return false; // redirects to /login?callbackUrl=...
-        if (user.role !== "ADMIN") return Response.redirect(new URL("/catalogue", nextUrl));
+        if (user.role !== "ADMIN") return Response.redirect(new URL(MEMBER_HOME, nextUrl));
         return true;
       }
-      if (path.startsWith("/recommendations") || path.startsWith("/onboarding") || path.startsWith("/loans")) {
-        return !!user;
+      if (isMemberOnlyPath(path)) {
+        if (!user) return false;
+        if (user.role === "ADMIN") return Response.redirect(new URL(STAFF_HOME, nextUrl));
+        return true;
       }
       if ((path === "/login" || path === "/register") && user) {
-        return Response.redirect(new URL("/catalogue", nextUrl));
+        return Response.redirect(new URL(homeFor(user.role), nextUrl));
       }
       return true;
     },

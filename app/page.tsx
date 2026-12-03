@@ -7,6 +7,7 @@ import { ReasonSlip } from "@/components/reason-slip";
 import { SiteShell } from "@/components/site-shell";
 import { SubjectTile } from "@/components/subject-tile";
 import { buttonClasses } from "@/components/ui/button";
+import { STAFF_HOME } from "@/lib/roles";
 import { getGenres, getLandingBooks } from "@/server/services/catalogue";
 
 export const metadata: Metadata = {
@@ -56,6 +57,7 @@ function CheckIcon() {
 export default async function Home() {
   const [session, genres, { popular }] = await Promise.all([auth(), getGenres(), getLandingBooks(2)]);
   const signedIn = !!session?.user;
+  const isStaff = session?.user?.role === "ADMIN";
   const [example, basis] = popular;
 
   // Academic first, then fiction and general reading; most books first within each.
@@ -80,15 +82,24 @@ export default async function Home() {
               was picked, so you can decide in seconds whether it&rsquo;s worth borrowing.
             </p>
             <div className="hero-line flex flex-wrap gap-3 pt-2">
-              <Link href={signedIn ? "/recommendations" : "/register"} className={buttonClasses("primary", undefined, "lg")}>
-                Get suggestions
-              </Link>
+              {isStaff ? (
+                <Link href={STAFF_HOME} className={buttonClasses("primary", undefined, "lg")}>
+                  Go to staff pages
+                </Link>
+              ) : (
+                <Link href={signedIn ? "/recommendations" : "/register"} className={buttonClasses("primary", undefined, "lg")}>
+                  Get suggestions
+                </Link>
+              )}
               <Link href="/catalogue" className={buttonClasses("light", undefined, "lg")}>
                 Browse the catalogue
               </Link>
             </div>
             <p className="hero-line text-sm text-on-hero-2">
-              {signedIn ? "Your shelf updates every time you borrow or rate." : "Free for library members. New here? One subject is enough to start."}
+              {isStaff
+                ? "You're signed in with a staff account. Members get the suggestions."
+                : signedIn
+                  ? "Your shelf updates every time you borrow or rate." : "Free for library members. New here? One subject is enough to start."}
             </p>
           </div>
 
