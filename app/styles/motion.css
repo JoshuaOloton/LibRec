@@ -20,7 +20,7 @@
 .btn:active{transform:translateY(0) scale(.97);box-shadow:none}
 button[aria-label="Dark mode"] svg,.sidebtn svg{animation:lrSpin .45s cubic-bezier(.2,.7,.2,1)}
 .card>div:first-child,.pcard{transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .28s,border-color .2s}
-.card:hover>div:first-child{transform:translateY(-6px) rotate(-1.2deg);box-shadow:0 18px 36px rgba(10,16,30,.24)}
+.card:hover>div:first-child{transform:translateY(-2px) rotate(-1.2deg);box-shadow:0 18px 36px rgba(10,16,30,.24)}
 .pcard:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(10,16,30,.14)}
 .chip{transition:transform .2s cubic-bezier(.2,.7,.2,1),border-color .2s}.chip:hover{transform:translateY(-2px)}
 .chip>span{transition:transform .25s}.chip:hover>span{transform:scale(1.35) rotate(45deg)}
