@@ -8,7 +8,7 @@ export function RatingDemo() {
   return (
     <div>
       <StarRating value={value} onChange={setValue} label="Rate this book" />
-      <p className="text-sm text-ink-muted" aria-live="polite">
+      <p className="text-sm text-muted" aria-live="polite">
         {value ? `Rated ${value}★. Your shelf will update.` : "Click a star, or Tab in and use the arrow keys."}
       </p>
     </div>

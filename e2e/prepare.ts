@@ -20,6 +20,12 @@ async function main() {
     [4, 5, 2, 3, 5, 4],
     [5, 5, 4, 1, 3, 4],
   ];
+  // A staff account for e2e/staff.spec.ts (test schema only; fixture credentials, see e2e/staff-account.ts).
+  const bcrypt = (await import("bcryptjs")).default;
+  const { STAFF_EMAIL, STAFF_PASSWORD } = await import("./staff-account");
+  await prisma.user.create({
+    data: { name: "Test Staff", email: STAFF_EMAIL, passwordHash: await bcrypt.hash(STAFF_PASSWORD, 10), role: "ADMIN" },
+  });
   for (const [i, ratings] of raters.entries()) {
     const reader = await createPatron(`reader${i}@example.com`);
     await prisma.interaction.createMany({

@@ -1,131 +1,109 @@
 # LibRec: UI & Style Guide
 
-**Who it's for:** students and staff of a Nigerian polytechnic library, mostly on phones and often on slow
-connections. Library staff use the admin side on desktops.
-**The UI's job:** get a student to a book they want quickly, and make it obvious *why* each book was suggested
-(NFR1: perceived usefulness; NFR2: ease of use).
-**Feel:** a well-run reading room, calm and orderly, with the books themselves as the colour. It should be academic
-without being stuffy, and it should not look like a generic SaaS dashboard.
+This guide follows the screen redesign in `librec-handoff/` (DECISIONS 2026-12-03), which replaced the first style
+guide. The design files in `librec-handoff/design/*.dc.html` are the visual reference for every screen; this page
+records the rules that apply across them.
 
 ## Colour tokens
 
-Define these once as CSS variables in `globals.css`, mapped into the Tailwind/shadcn theme. Never hard-code hex values
-in components.
+All colours come from CSS variables, never hard-coded hex values in components.
 
-| Token | Hex | Use |
-|---|---|---|
-| `--paper` | `#F6F7F4` | Page background (a cool, slightly grey paper, not warm cream) |
-| `--surface` | `#FFFFFF` | Raised surfaces: dialogs, the admin table background |
-| `--ink` | `#1C2422` | Body text, headings |
-| `--ink-muted` | `#5D6A65` | Secondary text, metadata |
-| `--rule` | `#DCE1DD` | Borders, dividers |
-| `--shelf` | `#1E5B45` | **Primary:** library green for buttons, links, focus rings and the reason slip edge |
-| `--shelf-deep` | `#15412F` | Hover/pressed state of primary |
-| `--brass` | `#B9832A` | Rating stars and the "top pick" marker **only**. Use it sparingly. |
-| `--danger` | `#A23B2A` | Destructive admin actions, errors |
+- `app/styles/tokens.css` (copied from `librec-handoff/styles/tokens.css`) defines the palette for light and dark.
+- `app/globals.css` adds a few fixed tokens (amber, the navy-panel text colours, the eight cover tones) and exposes
+  every token to Tailwind under the same name: `bg-surface`, `text-muted`, `border-line`, `bg-accent-fill` …
 
-- Book covers provide most of the colour on screen. Keep the UI chrome quiet around them.
-- Contrast: text tokens must meet WCAG AA on `--paper` and `--surface`. Verify `--ink-muted` and `--brass` when using
-  them for text.
-- Light mode only for the prototype. Keep everything token-based so a dark theme can be added later.
+| Token | Use |
+|---|---|
+| `--bg`, `--surface`, `--surface-2`, `--hover`, `--track` | Page, cards and panels, table headers, hover, segmented-control track |
+| `--ink`, `--ink-2`, `--ink-3`, `--muted` | Text, from strongest to quietest |
+| `--line`, `--line-2`, `--line-3`, `--dash` | Card borders, input borders, row dividers, dashed empty states |
+| `--accent` | Links and accent text (lighter in dark mode, so it stays readable) |
+| `--accent-fill` | Primary button fill, always with white text (the same green in both themes) |
+| `--tint`, `--soft`, `--on-soft` | The reason note's background, pills and badges, and their text |
+| `--panel` | Navy panels: Top pick, the "Every pick tells you why" band, the staff sidebar |
+| `--sel`, `--on-sel` | Selected segment or filter |
+| `--soon-bg`/`--soon`, `--late-bg`/`--late` | Due soon and Overdue labels, errors |
+| `--amber` | Top pick badge, Borrow on the navy panel, stars. Text on amber is always `--on-amber` (dark) |
+
+## Dark mode
+
+- Dark mode is the `dark` class on `<html>`. It follows the device setting until the reader chooses.
+- The toggle sits in the header, or at the foot of the staff sidebar. The choice is kept in `localStorage`
+  (`librec-theme`).
+- `components/theme-script.tsx` sets the class before the first paint, so the page never flashes the wrong theme.
+- Check every screen in both themes. Tailwind's `dark:` variant follows the class.
 
 ## Typography
 
-| Role | Typeface | Notes |
-|---|---|---|
-| Book titles, page headings | **Literata** (Google Fonts) | A serif designed for long-form reading (it's the Google Play Books typeface), so it fits a books product. Use weights 500/600. |
-| UI, body, forms, admin | **Atkinson Hyperlegible** (Google Fonts) | Designed for legibility, which suits an educational, accessibility-minded audience. Use weights 400/700. |
+- **Literata** (500–700) for headings, the logo and figures in tiles.
+- **Inter** (400–700) for body text, UI and forms. Both are loaded with `next/font`.
+- Page titles are 40px on desktop (Home hero 56px), section headings 22–32px, body 15–17px, and small labels 12–13px.
+- Group labels such as "Academic" and "Fiction & general reading" use the small uppercase `.eyebrow` style. Elsewhere,
+  use sentence case.
 
-- Load both with `next/font` (self-hosted, no layout shift).
-- Scale (rem): 0.875 · 1 · 1.125 · 1.375 · 1.75 · 2.25. Body is 1rem with 1.6 line-height; Literata headings get 1.25.
-- Keep line length at 70 characters or less for descriptions on the book page.
-- Use sentence case everywhere. **No all-caps labels**, no eyebrow text above headings, and no single highlighted word in
-  a heading.
+## The reason note (NFR1)
 
-## The signature element: the reason slip
+Every suggestion shows why it was picked, wherever it appears: Your shelf, More like this, and the hero example. The
+note is a tinted strip (`--tint` background, `--on-soft` text) with an info icon, from `components/reason-slip.tsx`:
 
-Spend the design's boldness **here**, and keep everything else restrained.
+- `note`: icon and text. Used on pick cards.
+- `compact`: text only. Used on book cards (More like this) and the phone swipe row.
+- `panel`: mint on navy. Used on the Top pick.
 
-Every recommended book shows a **reason slip** under its cover. It's styled like the paper slip tucked into a library
-book: a narrow strip with a 3px `--shelf` left edge, the `--surface` background, and Atkinson text at 0.875rem.
+Wording, in `lib/reason.ts` (which is also the text stored in `RecommendationLog.reason`):
 
-```
-┌──────────┐
-│          │
-│  cover   │
-│  (2:3)   │
-│          │
-└──────────┘
-▌ Because you rated Things Fall Apart
-  The Famished Road
-  Ben Okri
-```
+- "Because you rated *{title}*"
+- "Similar to *{title}*, which you borrowed"
+- "Readers with similar taste rated this {x}★", plus an optional second line: "Readers with similar taste also rated
+  this {x}★"
+- "Matches your interest in {subject}"
+- More like this: "Similar to *{title}*"
 
-Reason copy is generated from the source component:
-- Content-based: "Because you rated *{book}*", or "Similar to *{book}* you borrowed"
-- Collaborative: "Readers with similar taste rated this {n}★"
-- Hybrid: show the stronger of the two reasons
-- Cold-start/onboarding: "Matches your interest in {genre}"
+## Shared parts
 
-This satisfies NFR1 visibly. It is the thing the students should point to in the demo.
+- **Header** (`topbar`): sticky, with the logo, Catalogue / Your shelf / My loans, the theme toggle, and either the
+  avatar (which opens the account menu with Log out) or Log in / Sign up. At ≤760px the links collapse behind a
+  **Menu** button.
+- **Buttons** (`.btn`): 44px tall with a 10px radius.
+  - Variants: `primary` (green fill), `secondary` (white with a border), `danger`, `light` (on navy), `amber` (Top pick).
+  - Sizes: `lg` (52px) for the main action on a page, `sm` (36px) for table rows.
+- **Inputs**: 44px tall, 10px radius, with a label above in 14px semibold.
+- **Covers**: the real image when the book has one. Otherwise a coloured block (one of eight tones, chosen by primary
+  subject) with a short rule, the title in Literata and the author in small capitals. Book cards carry a soft shadow
+  and lift on hover.
+- **Subject tile** (Home): a swatch in the subject's colour, square for academic and round for general reading.
+- **Staff sidebar** (`side`): a navy panel with Manage books, Statistics, View public site and the theme switch.
+- **Empty states**: a dashed box that says what is missing and what to do next.
+- **Panels**: `.panel` (rises into view on scroll) for Statistics sections; `.form-panel` (still) for panels that hold
+  controls, so nothing moves under the pointer.
 
-## Layout and screens
+## Layout
 
-Content is left-aligned throughout. Use a max content width of 1200px with 16px side gutters on mobile.
+- Content is fluid up to a 1200px width (`.wrap`, 32px gutters, 18px at ≤760px).
+- At ≤760px:
+  - the nav collapses behind Menu;
+  - the shelf's picks become a sideways swipe row;
+  - wide tables scroll inside their own box, never the page.
+- Test at 360px.
 
-**Recommendations ("Your shelf"), the patron's home after login**
-```
-Your shelf                                    [Refresh]
-Picked from 7 books you've rated or borrowed.
+## Motion
 
-┌────────────┐  ┌──────┐ ┌──────┐ ┌──────┐
-│            │  │      │ │      │ │      │  ← horizontal shelf on mobile (scroll-snap),
-│ top pick   │  │      │ │      │ │      │    grid on desktop
-│ (larger)   │  └──────┘ └──────┘ └──────┘
-└────────────┘  ▌slip    ▌slip    ▌slip
-▌ reason slip
-Title / author / [Borrow] [Rate]
-```
-- The top pick is shown larger, with a small brass marker. The rest form an even row (a shelf), not a card grid with
-  shadows.
-- Covers sit directly on `--paper`, with no card boxes, borders or drop shadows. A 2px radius on covers only.
+`app/styles/motion.css` comes from the handoff as is, and everything in it is behind
+`prefers-reduced-motion: no-preference`.
 
-**Catalogue:** a search bar at the top (title / author / genre), genre filter chips, and a cover grid
-(2 columns on mobile, 4–6 on desktop). Pagination or "Load more", not infinite scroll.
+- **Page-in**: each top-level section of `main.page-main` fades up in turn.
+- **Scroll reveal**: elements with `card`, `pcard`, `step`, `loan-row`, `panel`, `kpi` or `why-row` rise into view.
+- **Hover**: buttons lift slightly, book covers tilt up, subject tiles rise.
+- **Sticky header**: gains a shadow on scroll.
+- **Hero parallax**: on Home only.
+- **Page transitions**: cross-document view transitions.
+- New picks fade in after Your shelf refreshes (`components/shelf-fade.tsx`).
 
-**Book detail:** cover on the left (it stacks above on mobile); title in Literata; author, year and genres; the
-description at a comfortable width; and the actions **Borrow** and **Rate** (5 stars). Below that, a "More like this"
-shelf using content-based results with reason slips.
+## Accessibility floor
 
-**Onboarding (new patron, 0 interactions):** one screen. "Pick 3 or more subjects you enjoy" (genre chips), *or*
-"Rate a few popular books". Then go straight to Your shelf. This keeps the first recommendation within 3 interactions
-(TC15).
-
-**Admin:** functional and dense. A left sidebar (Books, Statistics), tables on `--surface`, and charts in `--shelf`
-tints plus one `--brass` highlight. Statistics: most borrowed and rated books, interactions over time, books never
-interacted with ("unread holdings"), and the recommendation source mix (content / collaborative / hybrid).
-
-## Fallback covers (3,332 books have none)
-
-Generate a typographic cover in-component: a solid colour picked deterministically from the book's primary genre (a
-small set of muted, distinct tones that harmonise with `--shelf`), with the title in Literata and the author in Atkinson,
-both in white or `--ink` according to contrast. It must look intentional, not like a broken image.
-
-## Components and states
-
-- **Buttons:** primary = `--shelf` fill with white text; secondary = text plus a `--rule` border. Labels name the action:
-  "Borrow", "Rate this book", "Save changes", "Delete book". A confirmation uses the same verb: "Borrowed".
-- **Rating:** 5 stars in `--brass`, keyboard accessible (arrow keys), with a toast after rating: "Rated 4★. Your shelf
-  will update."
-- **Empty states give direction:** "No books match 'quantum'. Try an author's name or a broader subject."
-- **Errors** say what happened and what to do, with no apologies.
-- **Loading:** cover-shaped skeletons, not spinners.
-
-## Motion and quality floor
-
-- One deliberate motion: when Your shelf refreshes after a rating, the new picks fade in. Nothing else animates on
-  load, and there are no hover lifts on every cover.
-- Respect `prefers-reduced-motion`.
-- Visible focus rings: a 2px `--shelf` outline with offset.
-- Touch targets of at least 44px. Test at 360px width (common Android phones).
-- Lazy-load covers with `next/image`. Keep pages light, since many users are on mobile data.
+- Use real buttons, links and labels, and give icon-only buttons an `aria-label`.
+- Focus is a visible 2px `--accent` ring with an offset.
+- Touch targets are at least 44px.
+- Charts carry a text summary (`role="img"` with a label) and a "Show the numbers" table.
+- The star rating is a radio group you can use with the arrow keys.
+- Stars and rating buttons stay disabled until the page has hydrated, so no tap is lost.

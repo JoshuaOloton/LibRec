@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BookCover } from "@/components/book-cover";
 import { ReasonSlip, type Reason } from "@/components/reason-slip";
-import { cn } from "@/lib/utils";
+import { cn, genreLabel } from "@/lib/utils";
 
 export type BookSummary = {
   id: number;
@@ -9,59 +9,56 @@ export type BookSummary = {
   author: string;
   genres: string[];
   coverUrl: string | null;
+  publicationYear?: number | null;
 };
 
 type Props = {
   book: BookSummary;
-  /** Present on recommendations; the slip sits directly under the cover. */
+  /** Present on suggestions; shown as the compact tinted note under the author. */
   reason?: Reason;
-  /** CF prediction (>= 4.0) for the slip's second line. */
+  /** CF prediction (>= 4.0) for the note's second line. */
   alsoRated?: number;
-  /** Larger treatment with the brass marker, for the first pick on Your shelf. */
-  topPick?: boolean;
+  /** Catalogue: show the primary subject under the author. */
+  showSubject?: boolean;
   priority?: boolean;
+  sizes?: string;
   className?: string;
 };
 
-/** Cover on the paper, no box, border or shadow (STYLE.md). Reason slip, title, author below. */
-export function BookCard({ book, reason, alsoRated, topPick = false, priority, className }: Props) {
+/** The design's `.card`: one link holding the cover (lifts on hover), the title, author · year, then subject or reason. */
+export function BookCard({ book, reason, alsoRated, showSubject = false, priority, sizes, className }: Props) {
+  const year = book.publicationYear;
   return (
-    <article className={cn("flex flex-col", className)}>
-      <Link href={`/book/${book.id}`} className="group block rounded-cover">
-        <BookCover
-          title={book.title}
-          author={book.author}
-          genre={book.genres[0]}
-          coverUrl={book.coverUrl}
-          priority={priority}
-          sizes={topPick ? "(min-width: 1024px) 320px, 80vw" : undefined}
-        />
-        {topPick && (
-          <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold">
-            <svg viewBox="0 0 12 16" aria-hidden className="h-4 w-3">
-              <path d="M1 1h10v14l-5-3.5L1 15z" fill="var(--brass)" />
-            </svg>
-            Top pick
-          </span>
+    <Link href={`/book/${book.id}`} className={cn("card", className)}>
+      <BookCover
+        title={book.title}
+        author={book.author}
+        genre={book.genres[0]}
+        coverUrl={book.coverUrl}
+        priority={priority}
+        sizes={sizes}
+      />
+      <div className="flex flex-col gap-1">
+        <span className="ttl text-[15px] leading-[1.3] font-semibold">{book.title}</span>
+        <span className="text-[13px] text-muted">
+          {book.author}
+          {year != null && ` · ${year < 0 ? `${-year} BC` : year}`}
+        </span>
+        {showSubject && book.genres[0] && (
+          <span className="text-xs font-medium text-accent">{genreLabel(book.genres[0])}</span>
         )}
-      </Link>
-      {reason && <ReasonSlip reason={reason} alsoRated={alsoRated} className="mt-2" />}
-      <h3 className="mt-2 text-base leading-snug font-medium">
-        <Link href={`/book/${book.id}`} className="hover:underline">
-          {book.title}
-        </Link>
-      </h3>
-      <p className="text-sm text-ink-muted">{book.author}</p>
-    </article>
+        {reason && <ReasonSlip reason={reason} alsoRated={alsoRated} variant="compact" className="mt-1" />}
+      </div>
+    </Link>
   );
 }
 
 export function BookCardSkeleton() {
   return (
-    <div aria-hidden className="flex flex-col">
-      <div className="skeleton aspect-[2/3] w-full rounded-cover" />
-      <div className="skeleton mt-3 h-4 w-4/5 rounded-sm" />
-      <div className="skeleton mt-2 h-3.5 w-1/2 rounded-sm" />
+    <div aria-hidden className="flex flex-col gap-3">
+      <div className="skeleton aspect-[2/3] w-full rounded-[6px]" />
+      <div className="skeleton h-4 w-4/5 rounded-sm" />
+      <div className="skeleton h-3.5 w-1/2 rounded-sm" />
     </div>
   );
 }

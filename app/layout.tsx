@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible, Literata } from "next/font/google";
-import { SiteHeader } from "@/components/site-header";
+import { Inter, Literata } from "next/font/google";
+import { ThemeScript } from "@/components/theme-script";
 import "./globals.css";
 
 const literata = Literata({
   variable: "--font-literata",
   subsets: ["latin"],
-  weight: ["500", "600"],
+  weight: ["500", "600", "700"],
 });
 
-const atkinson = Atkinson_Hyperlegible({
-  variable: "--font-atkinson",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["400", "700"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -22,16 +22,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${literata.variable} ${atkinson.variable}`}>
-      <body className="flex min-h-dvh flex-col">
-        <SiteHeader />
-        <div className="mx-auto w-full max-w-page flex-1 px-4 py-6 sm:py-8">{children}</div>
-        <footer className="border-t border-rule">
-          <p className="mx-auto max-w-page px-4 py-6 text-sm text-ink-muted">
-            LibRec is a prototype built for a Yaba College of Technology seminar project.
-          </p>
-        </footer>
-      </body>
+    // The theme script changes the class on <html> before React hydrates, hence suppressHydrationWarning.
+    <html lang="en" className={`${literata.variable} ${inter.variable}`} suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
+      {/* The header and footer live in SiteShell (public pages) and the staff layout (sidebar). */}
+      <body>{children}</body>
     </html>
   );
 }

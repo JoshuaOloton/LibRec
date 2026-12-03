@@ -21,14 +21,14 @@ async function register(page: Page) {
 async function expectShelfWithReasons(page: Page, reason: RegExp) {
   await expect(page).toHaveURL(/\/recommendations$/);
   await expect(page.getByRole("heading", { name: "Your shelf" })).toBeVisible();
-  const cards = page.locator("article");
-  await expect(cards.first()).toBeVisible();
-  const total = await cards.count();
-  expect(total).toBeGreaterThan(0);
-  // Every recommendation carries a reason slip, and the first one is the top pick.
-  await expect(page.locator("article p.border-l-\\[3px\\]")).toHaveCount(total);
-  await expect(page.locator("article p.border-l-\\[3px\\]").first()).toHaveText(reason);
+  // The top pick, then one card per further pick; every one carries a reason note.
+  const top = page.locator("section[aria-labelledby='top-pick']");
+  await expect(top).toBeVisible();
   await expect(page.getByText("Top pick")).toBeVisible();
+  const picks = page.getByRole("list", { name: "More picks" }).getByRole("listitem");
+  const total = 1 + (await picks.count());
+  await expect(page.locator("main [data-reason]")).toHaveCount(total);
+  await expect(top.locator("[data-reason]")).toHaveText(reason);
 }
 
 test("TC15: picking subjects gives a recommendation within 3 interactions", async ({ page }) => {
@@ -39,26 +39,24 @@ test("TC15: picking subjects gives a recommendation within 3 interactions", asyn
   interactions++;
   await page.locator("label", { hasText: /^Science fiction$/ }).click();
   interactions++;
-  await page.getByRole("button", { name: "Show my shelf" }).click();
+  await page.getByRole("button", { name: "See my shelf" }).click();
   interactions++;
 
   await expectShelfWithReasons(page, /^Matches your interest in /);
   expect(interactions).toBeLessThanOrEqual(3);
 });
 
-test("TC15: rating popular books gives a recommendation within 3 interactions", async ({ page }) => {
+test("TC15: rating a book gives a recommendation within 3 interactions", async ({ page }) => {
   await register(page);
   let interactions = 0;
 
-  // The stars are disabled until the page has hydrated, so Playwright's click waits for them instead of being lost.
-  const groups = page.getByRole("radiogroup");
-  await groups.nth(0).getByRole("radio", { name: "4 stars" }).click();
+  await page.getByRole("tab", { name: "Rate books I've read" }).click();
+  interactions++;
+  // The rating buttons are disabled until the page has hydrated, so Playwright's click waits instead of being lost.
+  await page.getByRole("radiogroup").first().getByRole("radio", { name: "4 stars" }).click();
   interactions++;
   await expect(page.getByRole("status")).toContainText("Rated 4★");
-  await groups.nth(1).getByRole("radio", { name: "5 stars" }).click();
-  interactions++;
-  await expect(page.getByRole("status")).toContainText("Rated 5★");
-  await page.getByRole("link", { name: "Go to Your shelf" }).click();
+  await page.getByRole("link", { name: "See my shelf" }).click();
   interactions++;
 
   await expectShelfWithReasons(page, /^Because you rated /);
@@ -69,16 +67,24 @@ test("star ratings are disabled until the page can handle a tap (no taps are sil
   await register(page);
   const state = await page.context().storageState();
 
-  // Without JavaScript the page never hydrates: the server-rendered stars must already be disabled.
+  // Without JavaScript the page never hydrates: the server-rendered stars must already be disabled. (The book page:
+  // onboarding's rating tab can't be opened without JavaScript.)
+  // Fixture book ids aren't fixed, so take a book's address from the catalogue (which needs JavaScript to stream in).
+  await page.goto("/catalogue");
+  const bookPath = await page.locator("main a.card").first().getAttribute("href");
   const noJs = await browser.newContext({ storageState: state, javaScriptEnabled: false });
   const bare = await noJs.newPage();
-  await bare.goto(new URL("/onboarding", page.url()).toString());
-  const stars = bare.getByRole("radiogroup").first().getByRole("radio");
+  await bare.goto(new URL(bookPath!, page.url()).toString());
+  const stars = bare.getByRole("radiogroup", { name: "Rate this book" }).getByRole("radio");
   await expect(stars).toHaveCount(5);
   for (const star of await stars.all()) await expect(star).toBeDisabled();
   await noJs.close();
 
-  // With JavaScript they become usable once hydrated.
+  // With JavaScript they become usable once hydrated, on the book page and on onboarding.
+  await page.goto(bookPath!);
+  await expect(page.getByRole("radiogroup", { name: "Rate this book" }).getByRole("radio", { name: "3 stars" })).toBeEnabled();
+  await page.goto("/onboarding");
+  await page.getByRole("tab", { name: "Rate books I've read" }).click();
   await expect(page.getByRole("radiogroup").first().getByRole("radio", { name: "3 stars" })).toBeEnabled();
 });
 
@@ -86,14 +92,15 @@ test("a patron with no history who opens Your shelf is sent to onboarding", asyn
   await register(page);
   await page.goto("/recommendations");
   await expect(page).toHaveURL(/\/onboarding$/);
-  await expect(page.getByRole("heading", { name: "Start your shelf" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What do you like to read?" })).toBeVisible();
 });
 
-test("the book page shows More like this with a reason slip on each book", async ({ page }) => {
+test("the book page shows More like this with a reason note on each book", async ({ page }) => {
   await page.goto("/catalogue");
-  await page.locator("article h3 a").first().click();
+  await page.locator("main a.card").first().click();
   await expect(page.getByRole("heading", { name: "More like this" })).toBeVisible();
-  const slips = page.locator("section[aria-labelledby='more-like-this'] p.border-l-\\[3px\\]");
-  await expect(slips.first()).toHaveText(/^Similar to /);
-  expect(await slips.count()).toBe(await page.locator("section[aria-labelledby='more-like-this'] article").count());
+  const section = page.locator("section[aria-labelledby='more-like-this']");
+  const notes = section.locator("[data-reason]");
+  await expect(notes.first()).toHaveText(/^Similar to /);
+  expect(await notes.count()).toBe(await section.locator("a.card").count());
 });

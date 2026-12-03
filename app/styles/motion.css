@@ -1,0 +1,55 @@
+/* LibRec motion and micro-interactions, taken from the design. Wrap each page in <div class="page">; give the header class "topbar" and the staff sidebar class "side". Rules starting .hero- are for the Home hero only. */
+.topbar{position:sticky;top:0;z-index:30;view-transition-name:lr-top}
+.side{view-transition-name:lr-side}
+.btn{transition:transform .18s cubic-bezier(.2,.7,.2,1),box-shadow .18s,background-color .18s,color .18s,border-color .18s}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@keyframes lrPageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes lrRise{from{opacity:0;translate:0 28px}to{opacity:1;translate:0 0}}
+@keyframes lrSpin{from{transform:rotate(-90deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes lrPop{0%{transform:scale(.4)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes lrShadow{to{box-shadow:0 8px 24px rgba(10,16,30,.14)}}
+@keyframes lrFadeOut{to{opacity:0;transform:translateY(-8px)}}
+@keyframes lrFadeIn{from{opacity:0;transform:translateY(12px)}}
+@view-transition{navigation:auto}
+@media (prefers-reduced-motion:no-preference){
+.page>:not(header):not(aside){animation:lrPageIn .55s cubic-bezier(.2,.7,.2,1) both}
+.page>:nth-child(3){animation-delay:.06s}.page>:nth-child(4){animation-delay:.12s}.page>:nth-child(n+5){animation-delay:.18s}
+::view-transition-old(root){animation:lrFadeOut .2s ease-in both}
+::view-transition-new(root){animation:lrFadeIn .35s cubic-bezier(.2,.7,.2,1) both}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(10,16,30,.14)}
+.btn:active{transform:translateY(0) scale(.97);box-shadow:none}
+button[aria-label="Dark mode"] svg,.sidebtn svg{animation:lrSpin .45s cubic-bezier(.2,.7,.2,1)}
+.card>div:first-child,.pcard{transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .28s,border-color .2s}
+.card:hover>div:first-child{transform:translateY(-6px) rotate(-1.2deg);box-shadow:0 18px 36px rgba(10,16,30,.24)}
+.pcard:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(10,16,30,.14)}
+.chip{transition:transform .2s cubic-bezier(.2,.7,.2,1),border-color .2s}.chip:hover{transform:translateY(-2px)}
+.chip>span{transition:transform .25s}.chip:hover>span{transform:scale(1.35) rotate(45deg)}
+.star svg{transition:transform .15s}.star:hover svg{transform:scale(1.18)}.star:active svg{animation:lrPop .3s}
+.pick{transition:border-color .15s,background-color .15s,transform .15s}.pick:active{transform:scale(.98)}
+.pick.on .box svg{animation:lrPop .3s}
+.navlink,.filter,.seg,.tab,.rbtn,.mlink{transition:background-color .18s,color .18s,box-shadow .18s}
+tbody tr{transition:background-color .15s}tbody tr:hover{background:var(--surface-2)}
+.step,.loan-row{transition:transform .22s cubic-bezier(.2,.7,.2,1),box-shadow .22s}
+.step:hover,.loan-row:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(10,16,30,.10)}
+.step img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}.step:hover img{transform:scale(1.04)}
+}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+.topbar{animation:lrShadow linear both;animation-timeline:scroll();animation-range:0 120px}
+.card,.pcard,.step,.why-row,.panel,.kpi,.loan-row,section:not(.hero) h2{animation:lrRise linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+}}
+
+.hero-bg{position:absolute;inset:-12% 0 -12% 0;background:#1A1714 url(/images/hero-reading-room.webp) left center/cover no-repeat;transform:scale(1.04)}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(100deg,rgba(10,15,28,.9) 0%,rgba(10,15,28,.72) 42%,rgba(10,15,28,.35) 100%)}
+.btn-light{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.38)}.btn-light:hover{background:rgba(255,255,255,.2);color:#fff}
+@media (max-width:760px){.hero-shade{background:rgba(10,15,28,.86)}}
+@keyframes lrPar{to{transform:translateY(14%) scale(1.04)}}
+@keyframes lrFloat{0%,100%{translate:0 0}50%{translate:0 -8px}}
+@media (prefers-reduced-motion:no-preference){
+.hero-line{animation:lrRise .7s cubic-bezier(.2,.7,.2,1) both}
+.hero-line:nth-child(2){animation-delay:.08s}.hero-line:nth-child(3){animation-delay:.16s}.hero-line:nth-child(4){animation-delay:.24s}.hero-line:nth-child(5){animation-delay:.32s}
+.hero-card{animation:lrRise .8s .3s cubic-bezier(.2,.7,.2,1) both,lrFloat 6s 1.3s ease-in-out infinite}
+.why-row:nth-child(2){animation-delay:.05s}
+}
+@supports (animation-timeline:scroll()){@media (prefers-reduced-motion:no-preference){
+.hero-bg{animation:lrPar linear both;animation-timeline:scroll();animation-range:0 700px}
+}}

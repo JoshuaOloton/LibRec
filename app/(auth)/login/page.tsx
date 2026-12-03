@@ -7,8 +7,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const { callbackUrl } = await searchParams;
   return (
     <>
-      <h1 className="text-2xl sm:text-3xl">Log in</h1>
-      <p className="mt-1 mb-6 text-ink-muted">Log in to see your shelf and rate books.</p>
+      <h1 className="text-[32px] tracking-[-0.015em]">Log in</h1>
+      <p className="mt-2 mb-6 text-[15px] leading-relaxed text-ink-3">Log in to see your shelf and rate books.</p>
       <AuthForm mode="login" redirectTo={callbackUrl} />
     </>
   );

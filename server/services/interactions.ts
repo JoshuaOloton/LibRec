@@ -72,10 +72,15 @@ export async function renewLoan(userId: number, bookId: number, now = new Date()
 
 /** The patron's loans made in the app, with status and any late fee. Simulated borrows are left out. */
 export async function listLoans(userId: number, now = new Date()) {
-  const rows = await prisma.interaction.findMany({
-    where: { userId, type: "BORROW", simulated: false, dueAt: { not: null } },
-    include: { book: { select: { id: true, title: true, author: true, genres: true, coverUrl: true } } },
-  });
+  const [rows, rates] = await Promise.all([
+    prisma.interaction.findMany({
+      where: { userId, type: "BORROW", simulated: false, dueAt: { not: null } },
+      include: { book: { select: { id: true, title: true, author: true, genres: true, coverUrl: true } } },
+    }),
+    // The patron's own rating of each book, shown on returned loans (read only; DECISIONS 2026-12-03).
+    prisma.interaction.findMany({ where: { userId, type: "RATE" }, select: { bookId: true, ratingValue: true } }),
+  ]);
+  const ratingOf = new Map(rates.map((r) => [r.bookId, r.ratingValue]));
   const loans = rows.map((r) => ({
     bookId: r.bookId,
     book: r.book,
@@ -87,6 +92,7 @@ export async function listLoans(userId: number, now = new Date()) {
     daysLeft: daysLeft(r.dueAt!, now),
     lateFee: lateFee(r.dueAt!, now, r.returnedAt),
     canRenew: canRenew(r, now),
+    rating: ratingOf.get(r.bookId) ?? null,
   }));
   const active = loans.filter((l) => !l.returnedAt).sort((a, b) => a.dueAt.getTime() - b.dueAt.getTime());
   const returned = loans.filter((l) => l.returnedAt).sort((a, b) => b.returnedAt!.getTime() - a.returnedAt!.getTime());
