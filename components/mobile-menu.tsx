@@ -33,7 +33,7 @@ export function MobileMenu({ children }: { children: React.ReactNode }) {
         {open ? "Close" : "Menu"}
       </button>
       {open && (
-        <div id="mobile-menu" className="absolute inset-x-0 top-full border-b border-rule bg-surface">
+        <div id="mobile-menu" className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-rule bg-surface shadow-lg">
           <div className="mx-auto max-w-page space-y-4 px-4 py-4">{children}</div>
         </div>
       )}

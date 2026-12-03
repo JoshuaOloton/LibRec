@@ -59,7 +59,7 @@ export async function SiteHeader() {
   );
 
   return (
-    <header className="relative border-b border-rule bg-paper">
+    <header className="relative z-40 border-b border-rule bg-paper">
       <div className="mx-auto flex max-w-page items-center gap-4 px-4 py-3">
         <Link href="/" className="font-serif text-xl font-semibold text-shelf">
           LibRec
