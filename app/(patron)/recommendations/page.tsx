@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { auth } from "@/auth";
+import { requirePatron } from "@/server/services/auth";
 import { EmptyState } from "@/components/empty-state";
 import { RefreshButton } from "@/components/refresh-button";
 import { MorePicks, TopPick } from "@/components/shelf";
@@ -41,11 +41,10 @@ function TrendIcon() {
 }
 
 export default async function YourShelfPage() {
-  const session = await auth();
-  if (!session?.user) redirect("/login?callbackUrl=%2Frecommendations");
+  const user = await requirePatron("/recommendations");
 
   const picked = parseGenreCookie((await cookies()).get(GENRE_COOKIE)?.value);
-  const shelf = await getShelf(Number(session.user.id), picked); // logs every served item before it returns
+  const shelf = await getShelf(Number(user.id), picked); // logs every served item before it returns
   if (shelf.kind === "onboarding") redirect("/onboarding");
 
   const source =

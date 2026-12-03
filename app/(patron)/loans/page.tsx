@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { auth } from "@/auth";
 import { BookCover } from "@/components/book-cover";
 import { LoanButtons } from "@/components/loan-buttons";
 import { formatNaira, lateFeePerDay, maxRenewals, renewalDays } from "@/lib/loans";
+import { requirePatron } from "@/server/services/auth";
 import { listLoans } from "@/server/services/interactions";
 
 export const metadata: Metadata = { title: "My loans" };
@@ -36,10 +35,9 @@ function status(loan: Loan) {
 }
 
 export default async function LoansPage() {
-  const session = await auth();
-  if (!session?.user) redirect("/login?callbackUrl=%2Floans");
+  const user = await requirePatron("/loans");
 
-  const { active, returned } = await listLoans(Number(session.user.id));
+  const { active, returned } = await listLoans(Number(user.id));
   const dueSoon = active.filter((l) => l.status === "DUE_SOON").length;
   const feesSoFar = active.reduce((sum, l) => sum + l.lateFee, 0);
   const renewRule = maxRenewals === 1 ? "once" : `${maxRenewals} times`;

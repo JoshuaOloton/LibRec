@@ -6,6 +6,7 @@ import { BookActions } from "@/components/book-actions";
 import { BookCard } from "@/components/book-card";
 import { BookCover } from "@/components/book-cover";
 import { StarRating } from "@/components/star-rating";
+import { buttonClasses } from "@/components/ui/button";
 import { genreLabel } from "@/lib/utils";
 import { getBook, getRatingSummary } from "@/server/services/books";
 import { getInteractionState } from "@/server/services/interactions";
@@ -29,7 +30,9 @@ export default async function BookPage({ params }: { params: Params }) {
   if (!book) notFound();
 
   const session = await auth();
-  const userId = session?.user ? Number(session.user.id) : null;
+  // Staff can view the public Book page but don't borrow, rate or get logged recommendations (lib/roles.ts).
+  const isStaff = session?.user?.role === "ADMIN";
+  const userId = session?.user && !isStaff ? Number(session.user.id) : null;
   const [state, ratings] = await Promise.all([
     userId ? getInteractionState(userId, book.id) : null,
     getRatingSummary(book.id),
@@ -114,14 +117,31 @@ export default async function BookPage({ params }: { params: Params }) {
           </div>
         </div>
 
-        <BookActions
-          bookId={book.id}
-          signedIn={!!session?.user}
-          onLoan={state?.onLoan ?? false}
-          dueAt={state?.dueAt?.toISOString() ?? null}
-          rating={state?.rating ?? 0}
-          className="max-w-[360px] min-w-[280px] flex-[1_1_300px] max-[760px]:max-w-none"
-        />
+        {isStaff ? (
+          <aside
+            aria-labelledby="staff-heading"
+            className="form-panel max-w-[360px] min-w-[280px] flex-[1_1_300px] gap-4 p-6 max-[760px]:max-w-none"
+          >
+            <h2 id="staff-heading" className="text-lg">
+              Staff view
+            </h2>
+            <p className="text-[15px] text-ink-3">
+              You&rsquo;re signed in with a staff account, which can&rsquo;t borrow or rate. Members see the borrow panel here.
+            </p>
+            <Link href={`/admin/books?edit=${book.id}`} className={buttonClasses("primary")}>
+              Edit this book
+            </Link>
+          </aside>
+        ) : (
+          <BookActions
+            bookId={book.id}
+            signedIn={!!userId}
+            onLoan={state?.onLoan ?? false}
+            dueAt={state?.dueAt?.toISOString() ?? null}
+            rating={state?.rating ?? 0}
+            className="max-w-[360px] min-w-[280px] flex-[1_1_300px] max-[760px]:max-w-none"
+          />
+        )}
       </section>
 
       {similar.length > 0 && (
