@@ -15,11 +15,11 @@ export function AuthForm({ mode, redirectTo }: { mode: "login" | "register"; red
   const errors = state.fieldErrors ?? {};
 
   return (
-    <form action={action} className="space-y-5" noValidate>
+    <form action={action} className="flex flex-col gap-4" noValidate>
       {redirectTo && <input type="hidden" name="redirectTo" value={redirectTo} />}
 
       {state.error && (
-        <p role="alert" className="border-l-[3px] border-danger bg-surface px-3 py-2 text-danger">
+        <p role="alert" className="rounded-[10px] border border-late-line bg-late-bg px-3 py-2.5 text-sm font-medium text-late">
           {state.error}
         </p>
       )}
@@ -53,22 +53,22 @@ export function AuthForm({ mode, redirectTo }: { mode: "login" | "register"; red
         required
       />
 
-      <Button type="submit" disabled={pending} className="w-full">
+      <Button type="submit" disabled={pending} size="lg" className="mt-1 w-full">
         {pending ? (register ? "Creating account…" : "Logging in…") : register ? "Create account" : "Log in"}
       </Button>
 
-      <p className="text-ink-muted">
+      <p className="text-[15px] text-muted">
         {register ? (
           <>
             Already have an account?{" "}
-            <Link href="/login" className="font-bold text-shelf underline">
+            <Link href="/login" className="font-semibold text-accent hover:text-accent-hover">
               Log in
             </Link>
           </>
         ) : (
           <>
             New to LibRec?{" "}
-            <Link href="/register" className="font-bold text-shelf underline">
+            <Link href="/register" className="font-semibold text-accent hover:text-accent-hover">
               Create an account
             </Link>
           </>

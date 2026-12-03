@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BookCard } from "@/components/book-card";
 import { EmptyState } from "@/components/empty-state";
+import { SearchForm } from "@/components/search-form";
 import { buttonClasses } from "@/components/ui/button";
-import { cn, genreLabel } from "@/lib/utils";
+import { genreLabel } from "@/lib/utils";
 import { countAcademicBooks, getGenres, searchBooks } from "@/server/services/catalogue";
 
 export const metadata: Metadata = { title: "Catalogue" };
@@ -15,6 +16,7 @@ type SearchParams = Promise<{
   page?: string | string[];
 }>;
 
+/** General subjects listed before "More subjects"; the active one is always listed. */
 const VISIBLE_GENRES = 12;
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
@@ -31,11 +33,14 @@ function href(params: Filters) {
   return qs ? `/catalogue?${qs}` : "/catalogue";
 }
 
-function summary(total: number, q?: string, genre?: string, source?: "academic") {
-  if (!q && !genre && !source) return `${total} books. Search above or pick a subject.`;
-  const inGenre = genre ? ` in ${genreLabel(genre).toLowerCase()}` : source ? " on the academic shelf" : "";
-  if (!q) return `${total} ${total === 1 ? "book" : "books"}${inGenre}.`;
-  return `${total} ${total === 1 ? "book matches" : "books match"} “${q}”${inGenre}.`;
+function heading(q?: string, genre?: string, source?: "academic") {
+  const where = genre ? genreLabel(genre) : source ? "Academic shelf" : "All books";
+  return q ? `“${q}” in ${genre || source ? where.toLowerCase() : "all books"}` : where;
+}
+
+function countLabel(total: number, shown: number, page: number, pageCount: number) {
+  const books = `${total.toLocaleString("en")} ${total === 1 ? "book" : "books"}`;
+  return pageCount > 1 ? `${books} · page ${page} of ${pageCount}` : shown === total ? books : `${shown} of ${books}`;
 }
 
 export default async function CataloguePage({ searchParams }: { searchParams: SearchParams }) {
@@ -51,146 +56,139 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
     countAcademicBooks(),
     searchBooks({ q, genre, source, page }),
   ]);
-  // The Academic group comes first, whole. The other subjects follow: the most common stay visible, the rest sit
-  // behind a disclosure, and the active one is always visible.
+  // Academic first, whole and A–Z. Then fiction and general reading: the most common stay listed, the rest sit
+  // behind "More subjects", and the active one is always listed.
   const academicGenres = genres.filter((g) => g.academic).sort((a, b) => a.genre.localeCompare(b.genre));
   const otherGenres = genres.filter((g) => !g.academic);
   const shownGenres = otherGenres.filter((g, i) => i < VISIBLE_GENRES || g.genre === genre);
   const moreGenres = otherGenres.filter((g) => !shownGenres.includes(g));
 
+  const filters = (
+    <div className="flex flex-col gap-1.5">
+      <Filter href={href({ q })} active={!genre && !source}>
+        All subjects
+      </Filter>
+      {academicGenres.length > 0 && (
+        <>
+          <h3 className="eyebrow mx-3 mt-4 mb-1.5">Academic</h3>
+          <Filter href={href({ q, source: "academic" })} active={source === "academic" && !genre} count={academicTotal}>
+            All academic
+          </Filter>
+          {academicGenres.map((g) => (
+            <Filter key={g.genre} href={href({ q, genre: g.genre })} active={genre === g.genre}>
+              {genreLabel(g.genre)}
+            </Filter>
+          ))}
+        </>
+      )}
+      <h3 className="eyebrow mx-3 mt-4 mb-1.5">Fiction &amp; general reading</h3>
+      {shownGenres.map((g) => (
+        <Filter key={g.genre} href={href({ q, genre: g.genre })} active={genre === g.genre}>
+          {genreLabel(g.genre)}
+        </Filter>
+      ))}
+      {moreGenres.length > 0 && (
+        <details className="group">
+          <summary className="flex min-h-10 cursor-pointer items-center rounded-lg px-3 text-[15px] font-semibold text-accent hover:bg-hover">
+            More subjects ({moreGenres.length})
+          </summary>
+          <div className="mt-1.5 flex flex-col gap-1.5">
+            {moreGenres.map((g) => (
+              <Filter key={g.genre} href={href({ q, genre: g.genre })} active={genre === g.genre}>
+                {genreLabel(g.genre)}
+              </Filter>
+            ))}
+          </div>
+        </details>
+      )}
+    </div>
+  );
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl sm:text-3xl">Catalogue</h1>
-        <p className="mt-1 text-ink-muted" aria-live="polite">
-          {summary(total, q, genre, source)}
-        </p>
-      </div>
+    <>
+      <section className="border-b border-line bg-surface">
+        <div className="wrap flex flex-col gap-5 pt-10 pb-8">
+          <h1 className="text-[40px] tracking-[-0.015em]">Catalogue</h1>
+          <SearchForm key={q ?? ""} defaultValue={q} genre={genre} source={source} />
+        </div>
+      </section>
 
-      <nav aria-label="Filter by subject" className="space-y-4">
-        <ul className="flex gap-2">
-          <li className="shrink-0">
-            <Chip href={href({ q })} active={!genre && !source}>
-              All
-            </Chip>
-          </li>
-        </ul>
+      <div className="wrap flex flex-wrap items-start gap-10 pt-9 pb-[72px]">
+        {/* Desktop: the subject list beside the results. Phones: folded away above them. */}
+        <nav aria-label="Filter by subject" className="max-w-[280px] flex-[1_1_240px] max-[760px]:hidden">
+          {filters}
+        </nav>
+        <details className="w-full rounded-xl border border-line bg-surface min-[761px]:hidden">
+          <summary className="flex min-h-12 cursor-pointer items-center justify-between px-4 font-semibold">
+            Subject: {genre ? genreLabel(genre) : source ? "Academic shelf" : "All subjects"}
+            <span aria-hidden className="text-muted">▾</span>
+          </summary>
+          <nav aria-label="Filter by subject" className="border-t border-line p-2">
+            {filters}
+          </nav>
+        </details>
 
-        {academicGenres.length > 0 && (
-          <section aria-labelledby="academic-subjects" className="space-y-2">
-            <h2 id="academic-subjects" className="text-sm font-bold text-ink-muted">
-              Academic
-            </h2>
-            <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-              <li className="shrink-0">
-                <Chip href={href({ q, source: "academic" })} active={source === "academic" && !genre}>
-                  All academic ({academicTotal})
-                </Chip>
-              </li>
-              {academicGenres.map((g) => (
-                <li key={g.genre} className="shrink-0">
-                  <Chip href={href({ q, genre: g.genre })} active={genre === g.genre}>
-                    {genreLabel(g.genre)}
-                  </Chip>
+        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 className="text-2xl">{heading(q, genre, source)}</h2>
+            <span className="text-sm text-muted" aria-live="polite">
+              {countLabel(total, books.length, page, pageCount)}
+            </span>
+          </div>
+
+          {books.length === 0 ? (
+            <EmptyState
+              title={q ? `No books match “${q}”` : "No books in this subject yet"}
+              action={
+                <Link href="/catalogue" className={buttonClasses("secondary")}>
+                  Show all books
+                </Link>
+              }
+            >
+              {q ? "Try an author’s name or a broader subject." : "Pick another subject, or go back to all books."}
+            </EmptyState>
+          ) : (
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-[22px] gap-y-7 sm:grid-cols-[repeat(auto-fill,minmax(168px,1fr))]">
+              {books.map((book, i) => (
+                <li key={book.id} className="flex">
+                  <BookCard book={book} showSubject priority={i < 4} className="w-full" />
                 </li>
               ))}
             </ul>
-          </section>
-        )}
-
-        <section aria-labelledby="other-subjects" className="space-y-2">
-          {academicGenres.length > 0 && (
-            <h2 id="other-subjects" className="text-sm font-bold text-ink-muted">
-              Fiction and general
-            </h2>
           )}
-          <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-            {shownGenres.map((g) => (
-              <li key={g.genre} className="shrink-0">
-                <Chip href={href({ q, genre: g.genre })} active={genre === g.genre}>
-                  {genreLabel(g.genre)}
-                </Chip>
-              </li>
-            ))}
-          </ul>
-          {moreGenres.length > 0 && (
-            <details className="group">
-              <summary className="inline-flex min-h-11 cursor-pointer items-center font-bold text-shelf hover:underline">
-                More subjects ({moreGenres.length})
-              </summary>
-              <ul className="mt-2 flex flex-wrap gap-2">
-                {moreGenres.map((g) => (
-                  <li key={g.genre}>
-                    <Chip href={href({ q, genre: g.genre })} active={genre === g.genre}>
-                      {genreLabel(g.genre)}
-                    </Chip>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
-        </section>
-      </nav>
-
-      {books.length === 0 ? (
-        <EmptyState
-          title={q ? `No books match “${q}”` : "No books in this subject yet"}
-          action={
-            <Link href="/catalogue" className={buttonClasses("secondary")}>
-              Show all books
-            </Link>
-          }
-        >
-          {q ? "Try an author’s name or a broader subject." : "Pick another subject, or go back to all books."}
-        </EmptyState>
-      ) : (
-        <>
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-            {books.map((book, i) => (
-              <li key={book.id}>
-                <BookCard book={book} priority={i < 4} />
-              </li>
-            ))}
-          </ul>
 
           {pageCount > 1 && (
-            <nav aria-label="Pagination" className="flex items-center justify-between gap-4 border-t border-rule pt-4">
+            <nav aria-label="Pagination" className="flex items-center justify-between gap-4 border-t border-line pt-5">
               {page > 1 ? (
                 <Link href={href({ q, genre, source, page: page - 1 })} className={buttonClasses("secondary")} rel="prev">
-                  Previous
+                  ← Previous
                 </Link>
               ) : (
                 <span />
               )}
-              <p className="text-sm text-ink-muted">
+              <p className="text-sm text-muted">
                 Page {page} of {pageCount}
               </p>
               {page < pageCount ? (
                 <Link href={href({ q, genre, source, page: page + 1 })} className={buttonClasses("secondary")} rel="next">
-                  Next
+                  Next →
                 </Link>
               ) : (
                 <span />
               )}
             </nav>
           )}
-        </>
-      )}
-    </div>
+        </div>
+      </div>
+    </>
   );
 }
 
-function Chip({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
+function Filter({ href, active, count, children }: { href: string; active: boolean; count?: number; children: React.ReactNode }) {
   return (
-    <Link
-      href={href}
-      aria-current={active ? "true" : undefined}
-      className={cn(
-        "inline-flex min-h-11 items-center rounded-full border px-4 text-sm whitespace-nowrap",
-        active ? "border-shelf bg-shelf font-bold text-surface" : "border-rule hover:bg-surface",
-      )}
-    >
-      {children}
+    <Link href={href} className="filter" aria-current={active ? "true" : undefined}>
+      <span>{children}</span>
+      {count !== undefined && <span className="text-sm opacity-70">{count}</span>}
     </Link>
   );
 }

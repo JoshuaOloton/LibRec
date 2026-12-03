@@ -4,6 +4,7 @@ import { BookCover } from "@/components/book-cover";
 import { RatingDemo } from "@/components/design-demo";
 import { EmptyState } from "@/components/empty-state";
 import { ReasonSlip } from "@/components/reason-slip";
+import { SiteShell } from "@/components/site-shell";
 import { StarRating } from "@/components/star-rating";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -13,15 +14,16 @@ export const metadata: Metadata = { title: "Design check" };
 export const dynamic = "force-dynamic";
 
 const swatches = [
-  ["paper", "bg-paper"],
+  ["bg", "bg-bg"],
   ["surface", "bg-surface"],
   ["ink", "bg-ink"],
-  ["ink-muted", "bg-ink-muted"],
-  ["rule", "bg-rule"],
-  ["shelf", "bg-shelf"],
-  ["shelf-deep", "bg-shelf-deep"],
-  ["brass", "bg-brass"],
-  ["danger", "bg-danger"],
+  ["muted", "bg-muted"],
+  ["line", "bg-line"],
+  ["accent", "bg-accent"],
+  ["accent-fill", "bg-accent-fill"],
+  ["panel", "bg-panel"],
+  ["amber", "bg-amber"],
+  ["late", "bg-late"],
 ] as const;
 
 /** Review page for components that have no screen yet (reason slips, top pick, states). Remove before release. */
@@ -43,10 +45,11 @@ export default async function DesignPage() {
   const [top, ...rest] = withCover;
 
   return (
-    <div className="space-y-12">
+    <SiteShell>
+    <div className="wrap space-y-12 py-8">
       <header>
         <h1 className="text-3xl">Design check</h1>
-        <p className="mt-1 max-w-prose text-ink-muted">
+        <p className="mt-1 max-w-prose text-muted">
           Every component from docs/STYLE.md in one place. This page is for review and is not linked from the app.
         </p>
       </header>
@@ -56,7 +59,7 @@ export default async function DesignPage() {
         <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-9">
           {swatches.map(([name, cls]) => (
             <li key={name}>
-              <div className={`${cls} h-12 rounded-md border border-rule`} />
+              <div className={`${cls} h-12 rounded-md border border-line`} />
               <p className="mt-1 text-sm">{name}</p>
             </li>
           ))}
@@ -65,7 +68,7 @@ export default async function DesignPage() {
           <p className="font-serif text-3xl font-semibold">Things Fall Apart (Literata 600)</p>
           <p className="font-serif text-xl font-medium">The Famished Road (Literata 500)</p>
           <p>Body text in Atkinson Hyperlegible, 1rem on a 1.6 line height.</p>
-          <p className="text-sm text-ink-muted">Secondary text in ink-muted, 0.875rem.</p>
+          <p className="text-sm text-muted">Secondary text in muted, 0.875rem.</p>
         </div>
       </section>
 
@@ -91,7 +94,7 @@ export default async function DesignPage() {
         <RatingDemo />
         <div className="flex items-center gap-2">
           <StarRating readOnly value={4} />
-          <span className="text-sm text-ink-muted">Read-only, 4 out of 5</span>
+          <span className="text-sm text-muted">Read-only, 4 out of 5</span>
         </div>
       </section>
 
@@ -101,7 +104,7 @@ export default async function DesignPage() {
           {top && (
             <div className="col-span-2 lg:col-span-1">
               <div className="max-w-xs">
-                <BookCard book={top} topPick reason={{ kind: "rated", book: "Things Fall Apart" }} priority />
+                <BookCard book={top} reason={{ kind: "rated", book: "Things Fall Apart" }} priority />
               </div>
             </div>
           )}
@@ -118,7 +121,7 @@ export default async function DesignPage() {
           {withoutCover.map((b) => (
             <li key={b.id}>
               <BookCover title={b.title} author={b.author} genre={b.genres[0]} coverUrl={b.coverUrl} />
-              <p className="mt-1 text-sm text-ink-muted">{b.genres[0]}</p>
+              <p className="mt-1 text-sm text-muted">{b.genres[0]}</p>
             </li>
           ))}
           <li>
@@ -144,5 +147,6 @@ export default async function DesignPage() {
         </ul>
       </section>
     </div>
+    </SiteShell>
   );
 }

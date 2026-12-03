@@ -21,6 +21,16 @@ export function getBook(id: number) {
   return prisma.book.findUnique({ where: { id }, select: bookDetailSelect });
 }
 
+/** Book page: mean rating and number of ratings (read only; DECISIONS 2026-12-03). `average` is null when unrated. */
+export async function getRatingSummary(bookId: number) {
+  const agg = await prisma.interaction.aggregate({
+    where: { bookId, type: "RATE" },
+    _avg: { ratingValue: true },
+    _count: { _all: true },
+  });
+  return { average: agg._avg.ratingValue, count: agg._count._all };
+}
+
 /** Refit every BookFeature row, then drop the live recommender cache so it reloads the new vectors. */
 async function refit() {
   await regenerateAllFeatures(prisma);

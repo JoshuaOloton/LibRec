@@ -28,7 +28,7 @@ function mainText(r: Reason): string {
     case "rated":
       return `Because you rated ${r.book}`;
     case "borrowed":
-      return `Similar to ${r.book} you borrowed`;
+      return `Similar to ${r.book}, which you borrowed`;
     case "similar-to":
       return `Similar to ${r.book}`;
     case "similar-readers":

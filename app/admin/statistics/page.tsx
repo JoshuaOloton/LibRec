@@ -1,197 +1,293 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getStatistics, type MonthBucket, type RankedBook } from "@/server/services/statistics";
+import { genreLabel } from "@/lib/utils";
+import {
+  getStatistics,
+  isRange,
+  RANGE_LABEL,
+  RANGES,
+  type ActivityBucket,
+  type RankedBook,
+  type ReasonKind,
+  type Statistics,
+} from "@/server/services/statistics";
 
 export const metadata: Metadata = { title: "Statistics" };
 // Always computed from the current interactions and log.
 export const dynamic = "force-dynamic";
 
+const RANKED_SHOWN = 5;
+const UNSEEN_SHOWN = 8;
+
 const SOURCE_LABEL = { CONTENT: "Content-based", COLLABORATIVE: "Collaborative", HYBRID: "Hybrid" } as const;
 
-const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+const REASON: Record<ReasonKind, { label: string; colour: string }> = {
+  rated: { label: "Because you rated", colour: "var(--sel)" },
+  borrowed: { label: "Similar to a borrowed book", colour: "var(--accent-fill)" },
+  "similar-readers": { label: "Similar readers", colour: "var(--amber)" },
+  interest: { label: "Matches interests", colour: "var(--legend4)" },
+  "similar-to": { label: "More like this (book page)", colour: "var(--bar2)" },
+};
 
-export default async function StatisticsPage() {
-  const s = await getStatistics();
+const SOURCE_COLOUR = { CONTENT: "var(--accent-fill)", COLLABORATIVE: "var(--sel)", HYBRID: "var(--amber)" } as const;
+
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+const num = (n: number) => n.toLocaleString("en");
+const monthYear = new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric" });
+
+export default async function StatisticsPage({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
+  const { range: raw } = await searchParams;
+  const range = isRange(raw) ? raw : "all";
+  const s = await getStatistics(range);
   const t = s.totals;
+  const inRange = range === "all" ? "all time" : RANGE_LABEL[range].toLowerCase();
 
   return (
-    <div className="space-y-10">
-      <div>
-        <h1 className="text-2xl sm:text-3xl">Statistics</h1>
-        <p className="mt-1 max-w-prose text-ink-muted">
-          {t.books.toLocaleString()} books, {t.patrons.toLocaleString()} patrons, {t.borrows.toLocaleString()} borrows,{" "}
-          {t.ratings.toLocaleString()} ratings and {t.logged.toLocaleString()} recommendations served.
-        </p>
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1.5">
+          <h1 className="text-[34px]">Statistics</h1>
+          <p className="text-[15px] text-ink-3">How the library is being used.</p>
+        </div>
+        <nav aria-label="Time range" className="seg-track">
+          {RANGES.map((r) => (
+            <Link
+              key={r}
+              href={r === "all" ? "/admin/statistics" : `/admin/statistics?range=${r}`}
+              aria-current={r === range ? "true" : undefined}
+              className="seg inline-flex min-h-10 items-center text-sm"
+              scroll={false}
+            >
+              {RANGE_LABEL[r]}
+            </Link>
+          ))}
+        </nav>
       </div>
 
-      <Section title="Most borrowed books">
-        <Ranking rows={s.mostBorrowed} unit="borrows" empty="No borrows have been recorded yet." />
-      </Section>
+      <dl className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3.5">
+        <Kpi label="Books" value={num(t.books)} note="in the catalogue" />
+        <Kpi label="Members" value={num(t.patrons)} note="patron accounts" />
+        <Kpi label="Borrows" value={num(t.borrows)} note={inRange} />
+        <Kpi label="Ratings" value={num(t.ratings)} note={inRange} />
+      </dl>
 
-      <Section title="Most rated books">
-        <Ranking rows={s.mostRated} unit="ratings" showMean empty="No ratings have been recorded yet." />
-      </Section>
+      <Activity s={s} />
 
-      <Section
-        title="Interactions over time"
-        note="Timestamps in the dataset are synthetic: the borrows and ratings loaded from the dataset were given dates between September 2024 and June 2025, so the shape of that period says nothing about real library use. Only the bars marked “recorded in the app” have real timestamps."
-      >
-        <OverTime months={s.interactionsOverTime} />
-      </Section>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-5">
+        <section className="panel" aria-labelledby="most-borrowed">
+          <h2 id="most-borrowed" className="text-xl">
+            Most borrowed
+          </h2>
+          <Ranking rows={s.mostBorrowed} colour="var(--accent-fill)" empty="No borrows in this period." />
+        </section>
+        <section className="panel" aria-labelledby="most-rated">
+          <h2 id="most-rated" className="text-xl">
+            Most rated
+          </h2>
+          <Ranking rows={s.mostRated} colour="var(--sel)" showMean empty="No ratings in this period." />
+        </section>
+      </div>
 
-      <Section
-        title="Unread holdings"
-        note="Books that no patron has borrowed or rated."
-      >
-        <p>
-          <strong>{s.unreadHoldings.count.toLocaleString()}</strong> of {t.books.toLocaleString()} books ({pct(s.unreadHoldings.share)})
-          have never been borrowed or rated.
-        </p>
-        {s.unreadHoldings.sample.length > 0 && (
-          <Table caption={`Unread holdings (first ${s.unreadHoldings.sample.length}, by title)`} head={["Title", "Author"]}>
-            {s.unreadHoldings.sample.map((b) => (
-              <tr key={b.bookId} className="border-t border-rule">
-                <td className="py-2 pr-4">
-                  <Link href={`/book/${b.bookId}`} className="underline">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-5">
+        <section className="panel" aria-labelledby="shown">
+          <h2 id="shown" className="text-xl">
+            What members are being shown
+          </h2>
+          {s.reasonMix.length === 0 ? (
+            <p className="text-sm text-muted">No suggestions with a stored reason in this period. Open Your shelf as a patron to create some.</p>
+          ) : (
+            <>
+              <p className="text-sm text-muted">Share of suggestions by the reason given.</p>
+              <Mix parts={s.reasonMix.map((m) => ({ key: m.kind, label: REASON[m.kind].label, colour: REASON[m.kind].colour, share: m.share, count: m.count }))} />
+            </>
+          )}
+          {s.sourceMix.length > 0 && (
+            <>
+              <h3 className="mt-2 text-base">Which part of the recommender chose them</h3>
+              <p className="-mt-2 text-sm text-muted">From the recommendation log, for the attribution analysis.</p>
+              <Mix parts={s.sourceMix.map((m) => ({ key: m.source, label: SOURCE_LABEL[m.source], colour: SOURCE_COLOUR[m.source], share: m.share, count: m.count }))} />
+            </>
+          )}
+        </section>
+
+        <section className="panel" aria-labelledby="unseen">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 id="unseen" className="text-xl">
+              Not borrowed or rated yet
+            </h2>
+            <Link href="/admin/books" className="text-sm font-semibold text-accent hover:text-accent-hover">
+              Manage →
+            </Link>
+          </div>
+          <p className="text-sm text-muted">
+            {num(s.unreadHoldings.count)} of {num(t.books)} books ({pct(s.unreadHoldings.share)}) nobody has found yet. Worth
+            featuring or reviewing.
+          </p>
+          {s.unreadHoldings.sample.length > 0 && (
+            <ul className="flex flex-col">
+              {s.unreadHoldings.sample.slice(0, UNSEEN_SHOWN).map((b) => (
+                <li key={b.bookId} className="flex justify-between gap-2.5 border-b border-line-3 py-2.5 text-sm last:border-b-0">
+                  <Link href={`/book/${b.bookId}`} className="min-w-0 truncate font-semibold hover:text-accent">
                     {b.title}
                   </Link>
-                </td>
-                <td className="py-2 text-ink-muted">{b.author}</td>
-              </tr>
-            ))}
-          </Table>
-        )}
-      </Section>
-
-      <Section
-        title="Recommendation source mix"
-        note="Which component produced each recommendation served so far, from the recommendation log."
-      >
-        {s.sourceMix.length === 0 ? (
-          <p className="text-ink-muted">No recommendations have been served yet. Open Your shelf as a patron to create some.</p>
-        ) : (
-          <ul className="space-y-3">
-            {s.sourceMix.map((m) => (
-              <li key={m.source}>
-                <div className="flex justify-between gap-4">
-                  <span>{SOURCE_LABEL[m.source]}</span>
-                  <span className="text-ink-muted">
-                    {m.count.toLocaleString()} ({pct(m.share)})
+                  <span className="whitespace-nowrap text-muted">
+                    {b.genres[0] ? `${genreLabel(b.genres[0])} · ` : ""}added {monthYear.format(b.createdAt)}
                   </span>
-                </div>
-                <Bar value={m.share} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </Section>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </>
+  );
+}
+
+function Kpi({ label, value, note }: { label: string; value: string; note: string }) {
+  return (
+    <div className="kpi">
+      <dt className="text-[13px] font-semibold text-muted">{label}</dt>
+      <dd className="font-serif text-[32px] font-semibold tracking-[-0.01em]">{value}</dd>
+      <dd className="text-[13px] font-medium text-pos">{note}</dd>
     </div>
   );
 }
 
-function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+function bucketLabel(b: ActivityBucket, unit: "week" | "month", spansYears: boolean) {
+  const opts: Intl.DateTimeFormatOptions =
+    unit === "week" ? { day: "numeric", month: "short" } : spansYears ? { month: "short", year: "2-digit" } : { month: "short" };
+  return new Intl.DateTimeFormat("en-GB", { ...opts, timeZone: "UTC" }).format(b.start);
+}
+
+/** Borrows and ratings over the range, as paired bars; the figures are also in a table under "Show the numbers". */
+function Activity({ s }: { s: Statistics }) {
+  const { unit, buckets } = s.activity;
+  const max = Math.max(1, ...buckets.map((b) => Math.max(b.borrows, b.ratings)));
+  const spansYears = new Set(buckets.map((b) => b.start.getUTCFullYear())).size > 1;
+  // Keep the axis readable: at most about 12 labels.
+  const every = Math.max(1, Math.ceil(buckets.length / 12));
+  const label = `Borrows and ratings per ${unit}, ${RANGE_LABEL[s.range].toLowerCase()}`;
+  const synthetic = s.interactionsOverTime.some((m) => m.synthetic > 0);
+
   return (
-    <section className="space-y-3 bg-surface p-4 sm:p-6">
-      <h2 className="text-xl">{title}</h2>
-      {note && <p className="max-w-prose text-sm text-ink-muted">{note}</p>}
-      {children}
+    <section className="panel" aria-labelledby="activity">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="activity" className="text-xl">
+          Activity over time
+        </h2>
+        <div className="flex gap-4 text-[13px] font-medium text-ink-2">
+          <span className="flex items-center gap-1.5">
+            <span aria-hidden className="size-2.5 rounded-sm bg-accent-fill" />
+            Borrows
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span aria-hidden className="size-2.5 rounded-sm bg-bar2" />
+            Ratings
+          </span>
+        </div>
+      </div>
+      {buckets.length === 0 ? (
+        <p className="text-sm text-muted">No borrows or ratings in this period.</p>
+      ) : (
+        <>
+          <div role="img" aria-label={label} className="flex h-[220px] items-end gap-1.5 border-b border-line-2 px-1 sm:gap-2.5">
+            {buckets.map((b) => (
+              <div key={b.start.toISOString()} className="flex h-full flex-1 items-end justify-center gap-[3px]" title={`${bucketLabel(b, unit, spansYears)}: ${b.borrows} borrows, ${b.ratings} ratings`}>
+                <div className="w-[42%] max-w-[18px] rounded-t bg-accent-fill" style={{ height: `${(b.borrows / max) * 100}%` }} />
+                <div className="w-[42%] max-w-[18px] rounded-t bg-bar2" style={{ height: `${(b.ratings / max) * 100}%` }} />
+              </div>
+            ))}
+          </div>
+          <div aria-hidden className="flex gap-1.5 px-1 sm:gap-2.5">
+            {buckets.map((b, i) => (
+              <span key={b.start.toISOString()} className="flex-1 text-center text-xs font-medium whitespace-nowrap text-muted">
+                {i % every === 0 ? bucketLabel(b, unit, spansYears) : ""}
+              </span>
+            ))}
+          </div>
+        </>
+      )}
+      {synthetic && (
+        <p className="text-[13px] text-muted">
+          Dataset timestamps are synthetic: borrows and ratings loaded from the dataset were given dates between September
+          2024 and June 2025, so that period says nothing about real library use.
+        </p>
+      )}
+      <details className="text-sm">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-accent">Show the numbers</summary>
+        <table className="data-table mt-2 w-full">
+          <caption className="sr-only">Interactions per month, all time</caption>
+          <thead>
+            <tr>
+              <th scope="col">Month</th>
+              <th scope="col" className="text-right">
+                Synthetic dates
+              </th>
+              <th scope="col" className="text-right">
+                Recorded in the app
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {s.interactionsOverTime.map((m) => (
+              <tr key={m.month}>
+                <td>{m.month}</td>
+                <td className="text-right tabular-nums">{num(m.synthetic)}</td>
+                <td className="text-right tabular-nums">{num(m.recorded)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
     </section>
   );
 }
 
-/** A horizontal bar in a shelf tint. `value` is 0 to 1. */
-function Bar({ value, accent = false }: { value: number; accent?: boolean }) {
+function Ranking({ rows, colour, showMean = false, empty }: { rows: RankedBook[]; colour: string; showMean?: boolean; empty: string }) {
+  if (rows.length === 0) return <p className="text-sm text-muted">{empty}</p>;
+  const shown = rows.slice(0, RANKED_SHOWN);
+  const max = shown[0].count;
   return (
-    <div aria-hidden className="mt-1 h-2 w-full bg-shelf/10">
-      <div className={accent ? "h-2 bg-brass" : "h-2 bg-shelf"} style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }} />
-    </div>
-  );
-}
-
-function Table({ caption, head, children }: { caption: string; head: string[]; children: React.ReactNode }) {
-  return (
-    <table className="w-full text-left">
-      <caption className="sr-only">{caption}</caption>
-      <thead>
-        <tr className="text-sm text-ink-muted">
-          {head.map((h) => (
-            <th key={h} scope="col" className="pb-2 font-normal">
-              {h}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>{children}</tbody>
-    </table>
-  );
-}
-
-function Ranking({ rows, unit, showMean = false, empty }: { rows: RankedBook[]; unit: string; showMean?: boolean; empty: string }) {
-  if (rows.length === 0) return <p className="text-ink-muted">{empty}</p>;
-  const max = rows[0].count;
-  return (
-    <ol className="space-y-3">
-      {rows.map((r, i) => (
-        <li key={r.bookId}>
-          <div className="flex flex-wrap justify-between gap-x-4">
-            <span>
-              <Link href={`/book/${r.bookId}`} className="font-medium underline">
-                {r.title}
-              </Link>{" "}
-              <span className="text-ink-muted">{r.author}</span>
-            </span>
-            <span className="text-ink-muted">
-              {r.count.toLocaleString()} {unit}
-              {showMean && r.meanRating !== undefined && `, mean ${r.meanRating.toFixed(2)}★`}
+    <ol className="flex flex-col gap-3.5">
+      {shown.map((r) => (
+        <li key={r.bookId} className="flex flex-col gap-1.5">
+          <div className="flex justify-between gap-2 text-sm font-medium">
+            <Link href={`/book/${r.bookId}`} className="min-w-0 truncate hover:text-accent">
+              {r.title}
+            </Link>
+            <span className="whitespace-nowrap">
+              <b>{num(r.count)}</b>
+              {showMean && r.meanRating !== undefined && <span className="text-muted"> · {r.meanRating.toFixed(1)}★ avg</span>}
             </span>
           </div>
-          <Bar value={r.count / max} accent={i === 0} />
+          <div aria-hidden className="h-2 rounded-full bg-line-3">
+            <div className="h-2 rounded-full" style={{ width: `${(r.count / max) * 100}%`, background: colour }} />
+          </div>
         </li>
       ))}
     </ol>
   );
 }
 
-function OverTime({ months }: { months: MonthBucket[] }) {
-  if (months.length === 0) return <p className="text-ink-muted">No interactions have been recorded yet.</p>;
-  const max = Math.max(...months.map((m) => m.synthetic + m.recorded));
-  const peak = months.find((m) => m.synthetic + m.recorded === max)!;
+function Mix({ parts }: { parts: { key: string; label: string; colour: string; share: number; count: number }[] }) {
+  const summary = parts.map((p) => `${p.label} ${pct(p.share)}`).join(", ");
   return (
-    <div className="space-y-3">
-      <ul className="flex h-40 items-end gap-1 overflow-x-auto" aria-label="Interactions per month">
-        {months.map((m) => {
-          const total = m.synthetic + m.recorded;
-          return (
-            <li key={m.month} className="flex h-full min-w-3 flex-1 flex-col justify-end" title={`${m.month}: ${total}`}>
-              <div className={m === peak ? "bg-brass/70" : "bg-shelf/30"} style={{ height: `${(m.synthetic / max) * 100}%` }} />
-              <div className="bg-shelf" style={{ height: `${(m.recorded / max) * 100}%` }} />
-            </li>
-          );
-        })}
-      </ul>
-      <p className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-ink-muted">
-        <span>
-          <span aria-hidden className="mr-1.5 inline-block size-3 bg-shelf/30 align-middle" />
-          Synthetic timestamps (dataset and demo accounts)
-        </span>
-        <span>
-          <span aria-hidden className="mr-1.5 inline-block size-3 bg-shelf align-middle" />
-          Recorded in the app (real timestamps)
-        </span>
-        <span>
-          <span aria-hidden className="mr-1.5 inline-block size-3 bg-brass/70 align-middle" />
-          Busiest month
-        </span>
-      </p>
-      <Table caption="Interactions per month" head={["Month", "Synthetic", "Recorded in the app"]}>
-        {months.map((m) => (
-          <tr key={m.month} className="border-t border-rule">
-            <td className="py-1.5 pr-4">{m.month}</td>
-            <td className="py-1.5 pr-4">{m.synthetic.toLocaleString()}</td>
-            <td className="py-1.5">{m.recorded.toLocaleString()}</td>
-          </tr>
+    <>
+      <div role="img" aria-label={summary} className="flex h-[22px] gap-0.5 overflow-hidden rounded-md">
+        {parts.map((p) => (
+          <div key={p.key} style={{ width: `${p.share * 100}%`, background: p.colour }} />
         ))}
-      </Table>
-    </div>
+      </div>
+      <ul className="grid grid-cols-1 gap-x-4 gap-y-2.5 text-sm font-medium min-[420px]:grid-cols-2">
+        {parts.map((p) => (
+          <li key={p.key} className="flex items-center gap-2" title={`${num(p.count)} suggestions`}>
+            <span aria-hidden className="size-2.5 flex-none rounded-sm" style={{ background: p.colour }} />
+            <span>
+              {p.label} · <b>{pct(p.share)}</b>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

@@ -1,144 +1,218 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { auth } from "@/auth";
-import { BookCard } from "@/components/book-card";
+import { BookCover } from "@/components/book-cover";
+import { ReasonSlip } from "@/components/reason-slip";
+import { SiteShell } from "@/components/site-shell";
+import { SubjectTile } from "@/components/subject-tile";
 import { buttonClasses } from "@/components/ui/button";
-import { genreLabel } from "@/lib/utils";
 import { getGenres, getLandingBooks } from "@/server/services/catalogue";
 
 export const metadata: Metadata = {
   title: { absolute: "LibRec: book recommendations with a reason for every pick" },
 };
 
-const SUBJECTS_SHOWN = 14;
+/** Subjects per group on Home; the catalogue lists them all. */
+const SUBJECTS_SHOWN = 6;
 
 const steps = [
   {
+    image: "/images/step1-choose.webp",
+    alt: "A hand choosing a book from a row of colourful spines",
     title: "Tell us what you like",
-    body: "Pick a few subjects, or rate books you have already read. Three actions are enough to start.",
+    body: "Pick a few subjects, or rate books you've already read. One choice is enough to begin.",
   },
   {
-    title: "Get a shelf of picks",
-    body: "LibRec compares the books' descriptions with your taste, and your ratings with those of readers like you.",
+    image: "/images/step2-shelf.webp",
+    alt: "A stack of books with bookmarks beside a desk lamp",
+    title: "Get your shelf",
+    body: "See books picked for you straight away, each with a short note saying why it's there.",
   },
   {
-    title: "See why each book is there",
-    body: "Every pick comes with a short note, so you can tell whether it is worth borrowing.",
+    image: "/images/step3-borrow.webp",
+    alt: "A student being handed a book at the library desk",
+    title: "Borrow and rate",
+    body: "Every book you borrow or rate teaches your shelf a little more about your taste.",
   },
 ];
 
+/** The four kinds of reason a pick can carry (lib/reason.ts), with sample titles. */
+const reasons = [
+  "Because you rated Pride and Prejudice",
+  "Similar to Things Fall Apart, which you borrowed",
+  "Readers with similar taste rated this 4.3★",
+  "Matches your interest in history",
+];
+
+function CheckIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="flex-none text-mint">
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  );
+}
+
 export default async function Home() {
-  const [session, genres, { total, popular }] = await Promise.all([auth(), getGenres(), getLandingBooks()]);
+  const [session, genres, { popular }] = await Promise.all([auth(), getGenres(), getLandingBooks(2)]);
   const signedIn = !!session?.user;
   const [example, basis] = popular;
 
+  // Academic first, then fiction and general reading; most books first within each.
+  const academic = genres.filter((g) => g.academic).slice(0, SUBJECTS_SHOWN);
+  const general = genres.filter((g) => !g.academic).slice(0, SUBJECTS_SHOWN);
+
   return (
-    <div className="space-y-14 sm:space-y-20">
-      <section className="grid items-center gap-8 py-2 lg:grid-cols-[1fr_26rem] lg:gap-16 lg:py-8">
-        <div className="max-w-prose">
-          <h1 className="text-3xl leading-tight sm:text-4xl">Find your next book, and see why it was picked</h1>
-          <p className="mt-4 text-lg text-ink-muted">
-            LibRec learns from the books you read and rate. It combines what a book is about with what similar readers
-            enjoyed, and every suggestion tells you the reason.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/catalogue" className={buttonClasses("primary")}>
-              Browse the catalogue
-            </Link>
-            <Link href="/recommendations" className={buttonClasses("secondary")}>
-              Get recommendations
-            </Link>
-          </div>
-          {!signedIn && (
-            <p className="mt-4 text-ink-muted">
-              New here?{" "}
-              <Link href="/register" className="font-bold text-shelf hover:underline">
-                Create an account
-              </Link>{" "}
-              or{" "}
-              <Link href="/login" className="font-bold text-shelf hover:underline">
-                log in
-              </Link>
-              .
+    <SiteShell>
+      <section aria-label="Introduction" className="hero relative overflow-hidden bg-hero">
+        <div className="hero-bg" aria-hidden />
+        <div className="hero-shade" aria-hidden />
+        <div className="wrap relative flex flex-wrap items-center gap-14 pt-16 pb-20 sm:pt-[104px] sm:pb-[120px]">
+          <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-6">
+            <p className="hero-line text-[13px] font-semibold tracking-[0.08em] text-mint uppercase">
+              Your library, with a reading guide
             </p>
+            <h1 className="hero-line text-[40px] leading-[1.08] tracking-[-0.02em] text-on-panel sm:text-[56px]">
+              Find your next good book, and see why it suits you.
+            </h1>
+            <p className="hero-line max-w-[540px] text-[17px] leading-relaxed text-on-hero sm:text-[19px]">
+              LibRec suggests books from your library that you&rsquo;re likely to enjoy. Every suggestion tells you why it
+              was picked, so you can decide in seconds whether it&rsquo;s worth borrowing.
+            </p>
+            <div className="hero-line flex flex-wrap gap-3 pt-2">
+              <Link href={signedIn ? "/recommendations" : "/register"} className={buttonClasses("primary", undefined, "lg")}>
+                Get suggestions
+              </Link>
+              <Link href="/catalogue" className={buttonClasses("light", undefined, "lg")}>
+                Browse the catalogue
+              </Link>
+            </div>
+            <p className="hero-line text-sm text-on-hero-2">
+              {signedIn ? "Your shelf updates every time you borrow or rate." : "Free for library members. New here? One subject is enough to start."}
+            </p>
+          </div>
+
+          {example && basis && (
+            <div className="flex min-w-0 flex-[1_1_420px] justify-center">
+              <div className="hero-card relative flex w-full max-w-[460px] flex-col gap-[18px] rounded-[20px] border border-line bg-surface p-6 text-ink shadow-[0_30px_70px_rgba(0,0,0,.35)]">
+                <div className="flex items-center justify-between">
+                  <span className="text-[13px] font-semibold tracking-[0.06em] text-muted uppercase">Example pick</span>
+                  <span className="rounded-full bg-soft px-2.5 py-1 text-xs font-semibold text-accent">Available</span>
+                </div>
+                <div className="flex gap-5">
+                  <div className="w-[132px] flex-none">
+                    <BookCover
+                      title={example.title}
+                      author={example.author}
+                      genre={example.genres[0]}
+                      coverUrl={example.coverUrl}
+                      sizes="132px"
+                      priority
+                    />
+                  </div>
+                  <div className="flex min-w-0 flex-col gap-2.5">
+                    <h2 className="text-[22px] leading-[1.2]">{example.title}</h2>
+                    <p className="text-sm text-muted">
+                      {example.author}
+                      {example.publicationYear != null && ` · ${example.publicationYear}`}
+                    </p>
+                    <ReasonSlip reason={{ kind: "borrowed", book: basis.title }} className="text-sm" />
+                  </div>
+                </div>
+                <div className="flex gap-2.5">
+                  <Link href={`/book/${example.id}`} className={buttonClasses("primary", "flex-1")}>
+                    Borrow
+                  </Link>
+                  <Link href={`/book/${example.id}`} className={buttonClasses("secondary", "flex-1")}>
+                    Rate
+                  </Link>
+                </div>
+              </div>
+            </div>
           )}
         </div>
-
-        <aside aria-labelledby="subjects" className="rounded-lg border border-rule bg-surface p-5 sm:p-6">
-          <h2 id="subjects" className="text-xl">
-            Subjects in the catalogue
-          </h2>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {genres.slice(0, SUBJECTS_SHOWN).map((g) => (
-              <li key={g.genre}>
-                <Link
-                  href={`/catalogue?genre=${encodeURIComponent(g.genre)}`}
-                  className="inline-flex min-h-11 items-center rounded-full border border-rule px-4 text-sm whitespace-nowrap hover:bg-paper"
-                >
-                  {genreLabel(g.genre)}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-5 flex items-baseline justify-between gap-4 border-t border-rule pt-4">
-            <span className="text-ink-muted">Books in catalogue</span>
-            <span className="font-bold">{total.toLocaleString("en")}</span>
-          </p>
-        </aside>
       </section>
 
-      <section aria-labelledby="how-it-works" className="grid gap-8 lg:grid-cols-[1fr_auto] lg:gap-16">
-        <div>
-          <h2 id="how-it-works" className="text-2xl">
-            How it works
-          </h2>
-          <ol className="mt-6 max-w-prose space-y-6">
-            {steps.map((step, i) => (
-              <li key={step.title} className="border-l-[3px] border-shelf pl-4">
-                <h3 className="text-lg font-bold">
-                  <span aria-hidden className="mr-2 font-serif text-shelf">
-                    {i + 1}.
-                  </span>
-                  {step.title}
-                </h3>
-                <p className="mt-1 text-ink-muted">{step.body}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        {example && basis && (
-          <figure className="w-44 sm:w-52 lg:w-56">
-            <BookCard book={example} reason={{ kind: "rated", book: basis.title }} priority />
-            <figcaption className="mt-3 text-sm text-ink-muted">
-              An example of a pick. The note under the cover is the reason.
-            </figcaption>
-          </figure>
-        )}
-      </section>
-
-      {popular.length > 0 && (
-        <section aria-labelledby="popular">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-            <h2 id="popular" className="text-2xl">
-              Popular with readers
-            </h2>
-            <Link href="/catalogue" className="inline-flex min-h-11 items-center font-bold text-shelf hover:underline">
-              Browse all {total.toLocaleString("en")} books
+      <section aria-labelledby="subjects" className="border-y border-line bg-surface">
+        <div className="wrap flex flex-col gap-7 pt-16 pb-[72px]">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="flex flex-col gap-2">
+              <h2 id="subjects" className="text-[32px] tracking-[-0.01em]">
+                Popular subjects
+              </h2>
+              <p className="text-muted">Jump straight into a shelf. Study material first, then fiction and general reading.</p>
+            </div>
+            <Link href="/catalogue" className="text-[15px] font-semibold text-accent hover:text-accent-hover">
+              See all subjects →
             </Link>
           </div>
-          <ul
-            aria-label="Popular books"
-            className="-mx-4 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-x-5 lg:overflow-visible lg:px-0"
-          >
-            {popular.map((book) => (
-              <li key={book.id} className="w-36 shrink-0 snap-start sm:w-40 lg:w-auto">
-                <BookCard book={book} />
+          {academic.length > 0 && (
+            <>
+              <h3 className="eyebrow">Academic</h3>
+              <ul className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-3">
+                {academic.map((g) => (
+                  <li key={g.genre}>
+                    <SubjectTile genre={g.genre} academic />
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <h3 className="eyebrow mt-2">Fiction &amp; general reading</h3>
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-3">
+            {general.map((g) => (
+              <li key={g.genre}>
+                <SubjectTile genre={g.genre} />
               </li>
             ))}
           </ul>
-        </section>
-      )}
-    </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="how-it-works" className="wrap flex flex-col gap-9 py-20">
+        <div className="flex flex-col items-center gap-2 text-center">
+          <h2 id="how-it-works" className="text-[32px] tracking-[-0.01em]">
+            How it works
+          </h2>
+          <p className="text-muted">Three steps, and your shelf keeps getting better.</p>
+        </div>
+        <ol className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5">
+          {steps.map((step, i) => (
+            <li key={step.title} className="step flex flex-col gap-3 overflow-hidden rounded-2xl border border-line bg-surface p-7">
+              <div className="relative -mx-7 -mt-7 mb-2 aspect-[4/3] overflow-hidden">
+                <Image src={step.image} alt={step.alt} fill sizes="(min-width: 1200px) 380px, (min-width: 760px) 50vw, 100vw" className="object-cover" />
+              </div>
+              <span aria-hidden className="grid size-10 place-items-center rounded-full bg-panel text-base font-bold text-on-panel">
+                {i + 1}
+              </span>
+              <h3 className="text-xl">
+                <span className="sr-only">Step {i + 1}: </span>
+                {step.title}
+              </h3>
+              <p className="text-[15px] leading-relaxed text-ink-3">{step.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-labelledby="why" className="wrap pb-[88px]">
+        <div className="flex flex-wrap items-center gap-9 rounded-3xl bg-panel p-8 text-on-panel sm:p-12">
+          <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-3">
+            <h2 id="why" className="text-[30px] leading-[1.2]">
+              Every pick tells you why.
+            </h2>
+            <p className="leading-relaxed text-on-panel-2">No mystery lists. You always see the reason a book is on your shelf.</p>
+          </div>
+          <ul className="flex min-w-0 flex-[1_1_420px] flex-col gap-2.5">
+            {reasons.map((r) => (
+              <li key={r} className="why-row flex items-center gap-2.5 rounded-xl border border-glass-line bg-glass px-4 py-3 text-[15px] font-medium">
+                <CheckIcon />
+                {r}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </SiteShell>
   );
 }

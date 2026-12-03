@@ -6,7 +6,7 @@ import { genreLabel } from "@/lib/utils";
 
 export const PAGE_SIZE = 24;
 
-const bookSelect = { id: true, title: true, author: true, genres: true, coverUrl: true } as const;
+const bookSelect = { id: true, title: true, author: true, genres: true, coverUrl: true, publicationYear: true } as const;
 
 /**
  * Every genre in the catalogue with its book count, most common first. `academic` is true when every book with the

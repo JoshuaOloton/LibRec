@@ -1,91 +1,120 @@
 @import "tailwindcss";
+/* Colour tokens (light + dark) and motion, copied from librec-handoff/styles. Never hard-code hex values in
+   components: use these tokens through the Tailwind colours below. */
+@import "./styles/tokens.css";
+@import "./styles/motion.css";
 
-/* LibRec colour tokens (docs/STYLE.md). Never hard-code hex values in components. */
+/* Dark mode is the `dark` class on <html> (set before first paint in app/layout.tsx). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --paper: #f6f7f4;
-  --surface: #ffffff;
-  --ink: #1c2422;
-  --ink-muted: #5d6a65;
-  --rule: #dce1dd;
-  --shelf: #1e5b45;
-  --shelf-deep: #15412f;
-  --brass: #b9832a;
-  --danger: #a23b2a;
+  /* Amber badge and star fill. Badges on amber keep dark text in both themes. */
+  --amber: #e2a43b;
+  --amber-line: #b7791f;
+  --on-amber: #16213a;
 
-  /* Fallback-cover tones, picked per primary genre. All carry white text at AA. */
-  --cover-1: #2f5d62;
-  --cover-2: #5b4b6b;
-  --cover-3: #7a4b3a;
-  --cover-4: #3b5b7e;
-  --cover-5: #6b5b2a;
-  --cover-6: #7b3f4a;
-  --cover-7: #4a5a3a;
-  --cover-8: #44505a;
+  /* Text on the navy panels (hero, Top pick, "Every pick tells you why", staff sidebar); the same in both themes. */
+  --hero: #0e1424; /* behind the hero photo while it loads */
+  --on-panel: #ffffff;
+  --on-panel-2: #c9d0e0;
+  --on-hero: #d5dbe7;
+  --on-hero-2: #b9c2d4;
+  --mint: #7fd1b9;
+  --mint-ink: #e6f5ef;
+  --mint-bg: rgba(127, 209, 185, 0.14);
+  --mint-line: rgba(127, 209, 185, 0.35);
+  --glass: rgba(255, 255, 255, 0.08);
+  --glass-line: rgba(255, 255, 255, 0.14);
 
-  /* shadcn-compatible aliases */
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --card: var(--surface);
-  --card-foreground: var(--ink);
-  --primary: var(--shelf);
-  --primary-foreground: var(--surface);
-  --muted-foreground: var(--ink-muted);
-  --border: var(--rule);
-  --input: var(--rule);
-  --ring: var(--shelf);
-  --destructive: var(--danger);
+  /* Typographic fallback covers: background / text pairs from the design. */
+  --cover-1-bg: #16213a;
+  --cover-1-fg: #e9eef8;
+  --cover-2-bg: #7a2e1f;
+  --cover-2-fg: #f8e5d6;
+  --cover-3-bg: #1f3d2b;
+  --cover-3-fg: #f3e9d2;
+  --cover-4-bg: #c8a24b;
+  --cover-4-fg: #1e1a10;
+  --cover-5-bg: #2f5d62;
+  --cover-5-fg: #e6f2f0;
+  --cover-6-bg: #5b3a6b;
+  --cover-6-fg: #f1e6f5;
+  --cover-7-bg: #d9d2c3;
+  --cover-7-fg: #22252e;
+  --cover-8-bg: #8c3b4a;
+  --cover-8-fg: #fbe9ec;
 }
 
 @theme inline {
-  --color-paper: var(--paper);
+  /* Design tokens (librec-handoff/styles/tokens.css). */
+  --color-bg: var(--bg);
   --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-hover: var(--hover);
+  --color-track: var(--track);
+  --color-tint: var(--tint);
   --color-ink: var(--ink);
-  --color-ink-muted: var(--ink-muted);
-  --color-rule: var(--rule);
-  --color-shelf: var(--shelf);
-  --color-shelf-deep: var(--shelf-deep);
-  --color-brass: var(--brass);
-  --color-danger: var(--danger);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-line-3: var(--line-3);
+  --color-dash: var(--dash);
+  --color-boxline: var(--boxline);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-soft: var(--soft);
+  --color-on-soft: var(--on-soft);
+  --color-pos: var(--pos);
+  --color-soon-bg: var(--soon-bg);
+  --color-soon: var(--soon);
+  --color-late-bg: var(--late-bg);
+  --color-late: var(--late);
+  --color-late-line: var(--late-line);
+  --color-bar2: var(--bar2);
+  --color-legend4: var(--legend4);
+  --color-hover-line: var(--hover-line);
+  --color-disabled: var(--disabled);
+  --color-panel: var(--panel);
+  --color-accent-fill: var(--accent-fill);
+  --color-accent-fill-hover: var(--accent-fill-hover);
+  --color-sel: var(--sel);
+  --color-on-sel: var(--on-sel);
+  --color-amber: var(--amber);
+  --color-amber-line: var(--amber-line);
+  --color-on-amber: var(--on-amber);
+  --color-hero: var(--hero);
+  --color-on-panel: var(--on-panel);
+  --color-on-panel-2: var(--on-panel-2);
+  --color-on-hero: var(--on-hero);
+  --color-on-hero-2: var(--on-hero-2);
+  --color-mint: var(--mint);
+  --color-mint-ink: var(--mint-ink);
+  --color-mint-bg: var(--mint-bg);
+  --color-mint-line: var(--mint-line);
+  --color-glass: var(--glass);
+  --color-glass-line: var(--glass-line);
 
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-destructive: var(--destructive);
-
-  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-literata), ui-serif, Georgia, serif;
 
-  /* Type scale (rem): 0.875 · 1 · 1.125 · 1.375 · 1.75 · 2.25 */
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.375rem;
-  --text-2xl: 1.75rem;
-  --text-3xl: 2.25rem;
-
-  --radius-cover: 2px;
   --container-page: 1200px;
+  --radius-cover: 6px;
 }
 
-/* Base rules live in @layer base so Tailwind utilities (e.g. text-surface on a link) can override them. */
+/* Base rules live in @layer base so Tailwind utilities can override them. */
 @layer base {
   html {
-    background: var(--paper);
+    background: var(--bg);
   }
 
   body {
-    background: var(--paper);
+    background: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 1rem;
-    line-height: 1.6;
+    line-height: 1.5;
   }
 
   h1,
@@ -93,20 +122,468 @@
   h3 {
     font-family: var(--font-serif);
     font-weight: 600;
-    line-height: 1.25;
+    line-height: 1.2;
   }
 
   a {
     color: inherit;
   }
+}
 
-  :focus-visible {
-    outline: 2px solid var(--shelf);
+/* Shared component classes, from the design files (librec-handoff/design/*.dc.html). The motion classes in
+   motion.css (.btn, .card, .pcard, .chip, .step, .loan-row, .panel, .kpi, .navlink, .seg, .tab, .pick, .star …) hook
+   onto these names. */
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 32px;
+    box-sizing: border-box;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    font: 600 15px/1.2 var(--font-sans);
+    text-decoration: none;
+    cursor: pointer;
+    box-sizing: border-box;
+    white-space: nowrap;
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--accent-fill);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    background: var(--accent-fill-hover);
+    color: #fff;
+  }
+  .btn-primary:disabled,
+  .btn-off {
+    background: var(--line);
+    color: var(--muted);
+  }
+  .btn-off {
+    pointer-events: none;
+  }
+  .btn-ghost {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line-2);
+  }
+  .btn-ghost:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+  .btn-ghost:disabled {
+    color: var(--disabled);
+    background: var(--bg);
+  }
+  .btn-danger {
+    background: var(--surface);
+    color: var(--late);
+    border-color: var(--late-line);
+  }
+  .btn-danger:hover {
+    background: var(--late-bg);
+  }
+  /* On the navy panels (hero, top pick). */
+  .btn-light {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+  .btn-light:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+  }
+  .btn-amber {
+    background: var(--amber);
+    color: var(--on-amber);
+  }
+  .btn-amber:hover {
+    background: #eab554;
+    color: var(--on-amber);
+  }
+  .btn-lg {
+    min-height: 52px;
+    padding: 0 26px;
+    font-size: 16px;
+  }
+  .btn-sm {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+
+  .navlink {
+    color: var(--ink-2);
+    text-decoration: none;
+    font: 500 15px var(--font-sans);
+    padding: 10px 12px;
+    border-radius: 8px;
+  }
+  .navlink:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+  .navlink[aria-current="page"] {
+    color: var(--accent);
+    background: var(--soft);
+  }
+  .mlink {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 20px;
+    font: 600 18px var(--font-sans);
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line-3);
+  }
+  .mlink[aria-current="page"] {
+    color: var(--accent);
+  }
+
+  /* Subject tile (Home). */
+  .chip {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    min-height: 44px;
+    box-sizing: border-box;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--ink);
+    font: 600 15px var(--font-sans);
+    text-decoration: none;
+  }
+  .chip:hover {
+    border-color: var(--accent-fill);
+    color: var(--ink);
+  }
+
+  /* Book card: the first child is the cover (motion.css lifts it on hover). */
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .card:hover .ttl {
+    color: var(--accent);
+  }
+  /* Pick card on Your shelf. */
+  .pcard {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+    box-sizing: border-box;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .pcard:hover {
+    border-color: var(--hover-line);
+    color: var(--ink);
+  }
+
+  /* Segmented choices (loan length, statistics range). */
+  .seg {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font: 600 15px var(--font-sans);
+    cursor: pointer;
+  }
+  .seg[aria-pressed="true"],
+  .seg:has(input:checked) {
+    background: var(--sel);
+    border-color: var(--sel);
+    color: var(--on-sel);
+  }
+  .seg:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+  /* The same, inside a grey track (statistics range, onboarding tabs). */
+  .seg-track {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 10px;
+    background: var(--track);
+  }
+  .seg-track .seg,
+  .tab {
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+  }
+  .seg-track .seg[aria-pressed="true"],
+  .seg-track .seg[aria-current="true"],
+  .tab[aria-selected="true"] {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(22, 33, 58, 0.12);
+  }
+  .tab {
+    flex: 1;
+    min-height: 48px;
+    border-radius: 10px;
+    font: 600 15px var(--font-sans);
+    cursor: pointer;
+  }
+
+  /* Catalogue subject filter. */
+  .filter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    color: var(--ink-2);
+    font: 500 15px var(--font-sans);
+    text-decoration: none;
+  }
+  .filter:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+  .filter[aria-current="true"] {
+    background: var(--sel);
+    color: var(--on-sel);
+  }
+
+  /* Onboarding subject tiles and 1★–5★ buttons. */
+  .pick {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line-2);
+    background: var(--surface);
+    color: var(--ink);
+    font: 600 15px var(--font-sans);
+    text-align: left;
+    cursor: pointer;
+  }
+  .pick:hover {
+    border-color: var(--hover-line);
+  }
+  .pick.on {
+    border-color: var(--accent-fill);
+    background: var(--soft);
+  }
+  .pick .box {
+    width: 22px;
+    height: 22px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    border: 1.5px solid var(--boxline);
+    background: var(--surface);
+  }
+  .pick.on .box {
+    background: var(--accent-fill);
+    border-color: var(--accent-fill);
+  }
+  .pick:not(.on) .box svg {
+    visibility: hidden;
+  }
+  .rbtn {
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font: 600 14px var(--font-sans);
+    cursor: pointer;
+  }
+  .rbtn[aria-checked="true"] {
+    background: var(--sel);
+    border-color: var(--sel);
+    color: var(--on-sel);
+  }
+
+  /* Loan status labels. */
+  .tag {
+    font: 700 12px var(--font-sans);
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .tag-ok {
+    background: var(--soft);
+    color: var(--pos);
+  }
+  .tag-soon {
+    background: var(--soon-bg);
+    color: var(--soon);
+  }
+  .tag-late {
+    background: var(--late-bg);
+    color: var(--late);
+  }
+
+  /* Pill linking to a subject. */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--soft);
+    color: var(--on-soft);
+    font: 600 13px var(--font-sans);
+    text-decoration: none;
+  }
+
+  /* .panel rises into view on scroll (motion.css); .form-panel looks the same but stays still, for panels holding
+     controls (borrow panel, staff book form), so nothing moves under the pointer. */
+  .panel,
+  .form-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    padding: 22px;
+    box-sizing: border-box;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  .kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px 20px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+
+  /* Small uppercase group label ("Academic", "Fiction & general reading"). */
+  .eyebrow {
+    margin: 0;
+    font: 600 12px var(--font-sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Staff sidebar. */
+  .side a,
+  .sidebtn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--on-panel-2);
+    font: 500 15px var(--font-sans);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .side a:hover,
+  .sidebtn:hover {
+    background: var(--glass);
+    color: var(--on-panel);
+  }
+  .side a[aria-current="page"] {
+    background: var(--glass-line);
+    color: var(--on-panel);
+  }
+
+  /* Tables (staff). */
+  .data-table th {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--muted);
+    font: 600 12px var(--font-sans);
+    letter-spacing: 0.06em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line-3);
+    color: var(--ink);
+    font: 400 14px var(--font-sans);
+    vertical-align: middle;
+  }
+
+  @media (max-width: 760px) {
+    .wrap {
+      padding-inline: 18px;
+    }
   }
 }
 
-/* The one deliberate motion: new picks fading in (used on Your shelf, later). */
+/* Page-in for pages whose content sits in <main class="page-main"> inside .page (motion.css animates direct children
+   of .page; here the sections inside main animate one after another instead of main as a whole). */
+.page > main.page-main {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page > main.page-main > * {
+    animation: lrPageIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .page > main.page-main > :nth-child(2) {
+    animation-delay: 0.06s;
+  }
+  .page > main.page-main > :nth-child(3) {
+    animation-delay: 0.12s;
+  }
+  .page > main.page-main > :nth-child(n + 4) {
+    animation-delay: 0.18s;
+  }
+}
+
+@keyframes pulse-quiet {
+  50% {
+    opacity: 0.55;
+  }
+}
+.skeleton {
+  background: var(--line);
+  animation: pulse-quiet 1.6s ease-in-out infinite;
+}
+
+/* New picks fading in after Your shelf refreshes. */
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -117,16 +594,6 @@
 }
 .fade-in {
   animation: fade-in 400ms ease-out both;
-}
-
-@keyframes pulse-quiet {
-  50% {
-    opacity: 0.55;
-  }
-}
-.skeleton {
-  background: var(--rule);
-  animation: pulse-quiet 1.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

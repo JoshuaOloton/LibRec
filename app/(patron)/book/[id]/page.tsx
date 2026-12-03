@@ -3,10 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { BookActions } from "@/components/book-actions";
+import { BookCard } from "@/components/book-card";
 import { BookCover } from "@/components/book-cover";
-import { BookRow } from "@/components/shelf";
+import { StarRating } from "@/components/star-rating";
 import { genreLabel } from "@/lib/utils";
-import { getBook } from "@/server/services/books";
+import { getBook, getRatingSummary } from "@/server/services/books";
 import { getInteractionState } from "@/server/services/interactions";
 import { getMoreLikeThis } from "@/server/services/recommendations";
 
@@ -29,49 +30,89 @@ export default async function BookPage({ params }: { params: Params }) {
 
   const session = await auth();
   const userId = session?.user ? Number(session.user.id) : null;
-  const state = userId ? await getInteractionState(userId, book.id) : null;
+  const [state, ratings] = await Promise.all([
+    userId ? getInteractionState(userId, book.id) : null,
+    getRatingSummary(book.id),
+  ]);
   const similar = await getMoreLikeThis(book.id, userId); // logged for signed-in patrons before it returns
+  const subject = book.genres[0];
 
   return (
     <>
-    <article className="grid gap-6 md:grid-cols-[240px_1fr] md:gap-10 lg:grid-cols-[300px_1fr]">
-      <div className="max-w-60 md:max-w-none">
-        <BookCover
-          title={book.title}
-          author={book.author}
-          genre={book.genres[0]}
-          coverUrl={book.coverUrl}
-          priority
-          sizes="(min-width: 1024px) 300px, 240px"
-        />
+      <div className="wrap pt-7">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap gap-2 text-sm font-medium text-muted">
+          <Link href="/catalogue" className="text-accent hover:text-accent-hover">
+            Catalogue
+          </Link>
+          {subject && (
+            <>
+              <span aria-hidden>/</span>
+              <Link href={`/catalogue?genre=${encodeURIComponent(subject)}`} className="text-accent hover:text-accent-hover">
+                {genreLabel(subject)}
+              </Link>
+            </>
+          )}
+          <span aria-hidden>/</span>
+          <span aria-current="page" className="text-ink">
+            {book.title}
+          </span>
+        </nav>
       </div>
 
-      <div className="space-y-6">
-        <header>
-          <h1 className="text-2xl sm:text-3xl">{book.title}</h1>
-          <p className="mt-1 text-lg">{book.author}</p>
-          {book.publicationYear !== null && (
-            <p className="text-ink-muted">First published {formatYear(book.publicationYear)}</p>
-          )}
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {book.genres.map((g) => (
-              <li key={g}>
-                <Link
-                  href={`/catalogue?genre=${encodeURIComponent(g)}`}
-                  className="inline-flex min-h-11 items-center rounded-full border border-rule px-4 text-sm hover:bg-surface"
-                >
-                  {genreLabel(g)}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </header>
+      <section className="wrap flex flex-wrap items-start gap-12 pt-8 pb-16">
+        <div className="max-w-[300px] min-w-[200px] flex-[0_1_300px] max-[760px]:max-w-[220px]">
+          <BookCover
+            title={book.title}
+            author={book.author}
+            genre={subject}
+            coverUrl={book.coverUrl}
+            priority
+            shadow="lift"
+            sizes="(min-width: 760px) 300px, 220px"
+          />
+        </div>
 
-        {book.description ? (
-          <p className="max-w-[70ch] whitespace-pre-line">{book.description}</p>
-        ) : (
-          <p className="max-w-[70ch] text-ink-muted">This book has no description yet.</p>
-        )}
+        <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-5">
+          <div className="flex flex-col gap-2.5">
+            <h1 className="text-[34px] leading-[1.1] tracking-[-0.015em] sm:text-[44px]">{book.title}</h1>
+            <p className="text-lg text-ink-3">
+              {book.author}
+              {book.publicationYear !== null && ` · ${formatYear(book.publicationYear)}`}
+            </p>
+          </div>
+          <div className="flex items-center gap-2.5 text-[15px] font-medium text-ink-2">
+            {ratings.count > 0 && ratings.average !== null ? (
+              <>
+                <StarRating value={ratings.average} readOnly className="gap-0.5" />
+                <span>
+                  {ratings.average.toFixed(1)} average · {ratings.count.toLocaleString("en")}{" "}
+                  {ratings.count === 1 ? "rating" : "ratings"}
+                </span>
+              </>
+            ) : (
+              <span className="text-muted">Not rated yet</span>
+            )}
+          </div>
+          {book.genres.length > 0 && (
+            <ul className="flex flex-wrap gap-2" aria-label="Subjects">
+              {book.genres.map((g) => (
+                <li key={g}>
+                  <Link href={`/catalogue?genre=${encodeURIComponent(g)}`} className="pill">
+                    {genreLabel(g)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="flex max-w-[640px] flex-col gap-2.5">
+            <h2 className="mt-2 text-xl">About this book</h2>
+            {book.description ? (
+              <p className="leading-[1.7] whitespace-pre-line text-ink-2">{book.description}</p>
+            ) : (
+              <p className="text-muted">This book has no description yet.</p>
+            )}
+          </div>
+        </div>
 
         <BookActions
           bookId={book.id}
@@ -79,18 +120,29 @@ export default async function BookPage({ params }: { params: Params }) {
           onLoan={state?.onLoan ?? false}
           dueAt={state?.dueAt?.toISOString() ?? null}
           rating={state?.rating ?? 0}
+          className="max-w-[360px] min-w-[280px] flex-[1_1_300px] max-[760px]:max-w-none"
         />
-      </div>
-    </article>
-
-    {similar.length > 0 && (
-      <section aria-labelledby="more-like-this" className="mt-12 space-y-4">
-        <h2 id="more-like-this" className="text-xl">
-          More like this
-        </h2>
-        <BookRow items={similar} label="Books like this one" />
       </section>
-    )}
+
+      {similar.length > 0 && (
+        <section aria-labelledby="more-like-this" className="border-t border-line bg-surface">
+          <div className="wrap flex flex-col gap-7 pt-14 pb-[72px]">
+            <div className="flex flex-col gap-1.5">
+              <h2 id="more-like-this" className="text-[28px]">
+                More like this
+              </h2>
+              <p className="text-[15px] text-muted">Each one says why it&rsquo;s here.</p>
+            </div>
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-[22px] gap-y-7 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))] lg:grid-cols-6">
+              {similar.map((item) => (
+                <li key={item.book.id} className="flex">
+                  <BookCard book={item.book} reason={item.reason} className="w-full" />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
     </>
   );
 }

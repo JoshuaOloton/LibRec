@@ -1,86 +1,98 @@
 import Link from "next/link";
 import { auth, signOut } from "@/auth";
+import { AccountMenu } from "@/components/account-menu";
 import { MobileMenu } from "@/components/mobile-menu";
-import { SearchForm } from "@/components/search-form";
+import { NavLinks, type NavItem } from "@/components/nav-links";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonClasses } from "@/components/ui/button";
-
-const navLink = "inline-flex min-h-11 items-center font-bold hover:underline";
+import { initials } from "@/lib/utils";
 
 async function logoutAction() {
   "use server";
   await signOut({ redirectTo: "/" });
 }
 
+export function LogoMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
+      <path d="M2 5.5C4.5 4.5 8 4.5 12 6.5c4-2 7.5-2 10-1v13c-2.5-1-6-1-10 1-4-2-7.5-2-10-1z" />
+      <path d="M12 6.5v13" />
+    </svg>
+  );
+}
+
+/** Sticky top bar (`topbar`: motion.css adds its shadow on scroll). At ≤760px the links collapse behind Menu. */
 export async function SiteHeader() {
   const session = await auth();
   const user = session?.user;
+  const isAdmin = user?.role === "ADMIN";
 
-  const links = (
-    <>
-      <Link href="/catalogue" className={navLink}>
-        Catalogue
-      </Link>
-      {user && (
-        <Link href="/recommendations" className={navLink}>
-          Your shelf
-        </Link>
-      )}
-      {user && (
-        <Link href="/loans" className={navLink}>
-          My loans
-        </Link>
-      )}
-      {user?.role === "ADMIN" && (
-        <Link href="/admin" className={navLink}>
-          Admin
-        </Link>
-      )}
-    </>
-  );
-
-  const account = user ? (
-    <form action={logoutAction} className="flex items-center gap-3">
-      <span className="max-w-40 truncate text-sm text-ink-muted" title={user.email ?? undefined}>
-        {user.name}
-      </span>
-      <button type="submit" className={buttonClasses("secondary")}>
-        Log out
-      </button>
-    </form>
-  ) : (
-    <div className="flex items-center gap-2">
-      <Link href="/login" className={buttonClasses("secondary")}>
-        Log in
-      </Link>
-      <Link href="/register" className={buttonClasses("primary")}>
-        Create account
-      </Link>
-    </div>
-  );
+  // Your shelf and My loans need an account; signed-out visitors get the login page with a way back.
+  const items: NavItem[] = [
+    { href: "/catalogue", label: "Catalogue", also: ["/book"] },
+    { href: "/recommendations", label: "Your shelf", also: ["/onboarding"] },
+    { href: "/loans", label: "My loans" },
+  ];
+  const menuItems: NavItem[] = isAdmin ? [...items, { href: "/admin", label: "Staff pages" }] : items;
 
   return (
-    <header className="relative z-40 border-b border-rule bg-paper">
-      <div className="mx-auto flex max-w-page items-center gap-4 px-4 py-3">
-        <Link href="/" className="font-serif text-xl font-semibold text-shelf">
-          LibRec
+    <header className="topbar border-b border-line bg-surface">
+      <div className="wrap flex min-h-[68px] items-center justify-between gap-4">
+        <Link href="/" className="flex items-center gap-2.5 text-ink no-underline">
+          <LogoMark className="size-[30px] text-accent" />
+          <span className="font-serif text-[21px] font-bold tracking-[-0.01em]">LibRec</span>
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-5 md:flex">
-          {links}
+        <nav aria-label="Main" className="flex items-center gap-1 max-[760px]:hidden">
+          <NavLinks items={items} variant="bar" />
         </nav>
 
-        <div className="ml-auto hidden w-full max-w-sm md:block">
-          <SearchForm id="search-desktop" />
-        </div>
-        <div className="hidden md:block">{account}</div>
-
-        <div className="ml-auto md:hidden">
+        <div className="flex items-center gap-2.5">
+          <ThemeToggle />
+          {user ? (
+            <div className="max-[760px]:hidden">
+              <AccountMenu name={user.name ?? "Account"} email={user.email} isAdmin={isAdmin} logout={logoutAction} />
+            </div>
+          ) : (
+            <>
+              <Link href="/login" className={buttonClasses("secondary", "max-[760px]:hidden")}>
+                Log in
+              </Link>
+              <Link href="/register" className={buttonClasses("primary", "max-[760px]:hidden")}>
+                Sign up
+              </Link>
+            </>
+          )}
           <MobileMenu>
-            <SearchForm id="search-mobile" />
             <nav aria-label="Main" className="flex flex-col">
-              {links}
+              <NavLinks items={menuItems} variant="menu" />
             </nav>
-            {account}
+            <div className="flex items-center gap-3 p-5">
+              {user ? (
+                <>
+                  <span aria-hidden className="grid size-10 place-items-center rounded-full bg-soft text-sm font-bold text-accent">
+                    {initials(user.name ?? "")}
+                  </span>
+                  <div className="flex min-w-0 flex-col">
+                    <span className="truncate font-semibold">{user.name}</span>
+                    <form action={logoutAction}>
+                      <button type="submit" className="min-h-11 text-left text-sm font-medium text-accent hover:text-accent-hover">
+                        Log out
+                      </button>
+                    </form>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <Link href="/login" className={buttonClasses("secondary", "flex-1")}>
+                    Log in
+                  </Link>
+                  <Link href="/register" className={buttonClasses("primary", "flex-1")}>
+                    Sign up
+                  </Link>
+                </>
+              )}
+            </div>
           </MobileMenu>
         </div>
       </div>

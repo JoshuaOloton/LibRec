@@ -8,9 +8,9 @@ function Star({ filled, className }: { filled: boolean; className?: string }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden className={cn("size-7", className)}>
       <path
-        d="M12 2.8l2.78 5.63 6.22.9-4.5 4.39 1.06 6.2L12 16.99l-5.56 2.93 1.06-6.2L3 9.33l6.22-.9L12 2.8z"
-        fill={filled ? "var(--brass)" : "none"}
-        stroke="var(--brass)"
+        d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"
+        fill={filled ? "var(--amber)" : "none"}
+        stroke="var(--amber-line)"
         strokeWidth="1.6"
         strokeLinejoin="round"
       />
@@ -70,7 +70,7 @@ export function StarRating({ value = 0, onChange, readOnly = false, label = "Rat
           aria-label={`${n} star${n > 1 ? "s" : ""}`}
           // Roving tabindex: the selected star (or the first, when unrated) is the tab stop.
           tabIndex={value === n || (value === 0 && n === 1) ? 0 : -1}
-          className="grid size-11 place-items-center rounded-md disabled:cursor-not-allowed disabled:opacity-50"
+          className="star grid size-11 place-items-center rounded-md disabled:cursor-not-allowed disabled:opacity-50"
           onMouseEnter={() => setHover(n)}
           onClick={() => onChange?.(n)}
           onKeyDown={(e) => {

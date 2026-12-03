@@ -76,7 +76,7 @@ describe("TC11 logging (FR9)", () => {
     const wizard = shelf.items.find((i) => i.book.id === books[1].id)!;
     expect(reasonText(wizard.reason)).toBe("Because you rated The Dragon Keeper");
     expect(texts.every((t) => t.startsWith("Because you rated ") || t.endsWith(" you borrowed"))).toBe(true);
-    expect(texts.some((t) => t === "Similar to Lagos Nights you borrowed" || t.startsWith("Because you rated"))).toBe(true);
+    expect(texts.some((t) => t === "Similar to Lagos Nights, which you borrowed" || t.startsWith("Because you rated"))).toBe(true);
   });
 
   it("attributes a collaborative pick to COLLABORATIVE with the neighbours' rating in the reason", async () => {

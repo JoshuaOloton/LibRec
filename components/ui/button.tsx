@@ -1,26 +1,30 @@
 import { cn } from "@/lib/utils";
 
-type Variant = "primary" | "secondary" | "danger";
-
-const base =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 text-base font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60";
+/** primary: green fill · secondary: white with a border (the design's "ghost") · danger: red outline · light: on navy panels · amber: Top pick. */
+type Variant = "primary" | "secondary" | "danger" | "light" | "amber";
+type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-shelf text-surface hover:bg-shelf-deep",
-  secondary: "border border-rule bg-transparent text-ink hover:bg-surface",
-  danger: "bg-danger text-surface hover:opacity-90",
+  primary: "btn-primary",
+  secondary: "btn-ghost",
+  danger: "btn-danger",
+  light: "btn-light",
+  amber: "btn-amber",
 };
 
+const sizes: Record<Size, string> = { sm: "btn-sm", md: "", lg: "btn-lg" };
+
 /** Class string for styling a <Link> or <a> as a button. */
-export function buttonClasses(variant: Variant = "primary", className?: string) {
-  return cn(base, variants[variant], className);
+export function buttonClasses(variant: Variant = "primary", className?: string, size: Size = "md") {
+  return cn("btn", variants[variant], sizes[size], className);
 }
 
 export function Button({
   variant = "primary",
+  size = "md",
   className,
   type = "button",
   ...props
-}: React.ComponentProps<"button"> & { variant?: Variant }) {
-  return <button type={type} className={buttonClasses(variant, className)} {...props} />;
+}: React.ComponentProps<"button"> & { variant?: Variant; size?: Size }) {
+  return <button type={type} className={buttonClasses(variant, className, size)} {...props} />;
 }
