@@ -14,12 +14,13 @@ import {
 
 export type InteractionResult = { ok: true } | { ok: false; error: string };
 
+/** The signed-in member's id. Staff accounts don't borrow or rate (lib/roles.ts), so they count as not signed in. */
 async function patronId() {
   const session = await auth();
-  return session?.user ? Number(session.user.id) : null;
+  return session?.user && session.user.role !== "ADMIN" ? Number(session.user.id) : null;
 }
 
-const NOT_SIGNED_IN = "Log in to borrow or rate books.";
+const NOT_SIGNED_IN = "Log in with a member account to borrow or rate books.";
 const FAILED = "That didn’t save. Check your connection and try again.";
 
 export type LoanResult = { ok: true; dueAt: string } | { ok: false; error: string };

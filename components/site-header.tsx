@@ -1,16 +1,12 @@
 import Link from "next/link";
-import { auth, signOut } from "@/auth";
+import { auth } from "@/auth";
 import { AccountMenu } from "@/components/account-menu";
 import { MobileMenu } from "@/components/mobile-menu";
 import { NavLinks, type NavItem } from "@/components/nav-links";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonClasses } from "@/components/ui/button";
 import { initials } from "@/lib/utils";
-
-async function logoutAction() {
-  "use server";
-  await signOut({ redirectTo: "/" });
-}
+import { logoutAction } from "@/server/actions/auth";
 
 export function LogoMark({ className }: { className?: string }) {
   return (
@@ -27,13 +23,16 @@ export async function SiteHeader() {
   const user = session?.user;
   const isAdmin = user?.role === "ADMIN";
 
-  // Your shelf and My loans need an account; signed-out visitors get the login page with a way back.
-  const items: NavItem[] = [
-    { href: "/catalogue", label: "Catalogue", also: ["/book"] },
-    { href: "/recommendations", label: "Your shelf", also: ["/onboarding"] },
-    { href: "/loans", label: "My loans" },
-  ];
-  const menuItems: NavItem[] = isAdmin ? [...items, { href: "/admin", label: "Staff pages" }] : items;
+  // Your shelf and My loans need a member account; signed-out visitors get the login page with a way back.
+  // Staff don't have them (lib/roles.ts) and get their own pages instead.
+  const catalogue: NavItem = { href: "/catalogue", label: "Catalogue", also: ["/book"] };
+  const items: NavItem[] = isAdmin
+    ? [catalogue, { href: "/admin", label: "Staff pages" }]
+    : [
+        catalogue,
+        { href: "/recommendations", label: "Your shelf", also: ["/onboarding"] },
+        { href: "/loans", label: "My loans" },
+      ];
 
   return (
     <header className="topbar border-b border-line bg-surface">
@@ -51,7 +50,7 @@ export async function SiteHeader() {
           <ThemeToggle />
           {user ? (
             <div className="max-[760px]:hidden">
-              <AccountMenu name={user.name ?? "Account"} email={user.email} isAdmin={isAdmin} logout={logoutAction} />
+              <AccountMenu name={user.name ?? "Account"} email={user.email} logout={logoutAction} />
             </div>
           ) : (
             <>
@@ -65,7 +64,7 @@ export async function SiteHeader() {
           )}
           <MobileMenu>
             <nav aria-label="Main" className="flex flex-col">
-              <NavLinks items={menuItems} variant="menu" />
+              <NavLinks items={items} variant="menu" />
             </nav>
             <div className="flex items-center gap-3 p-5">
               {user ? (

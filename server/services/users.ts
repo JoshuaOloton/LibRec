@@ -35,6 +35,12 @@ export async function registerUser(input: { name: string; email: string; passwor
   }
 }
 
+/** The account's role, read after a successful sign-in to choose where to land. */
+export async function getRoleByEmail(emailInput: string) {
+  const user = await prisma.user.findUnique({ where: { email: emailInput.trim().toLowerCase() }, select: { role: true } });
+  return user?.role;
+}
+
 /** Returns the user when the credentials are valid, otherwise null (never says which part was wrong). */
 export async function verifyCredentials(emailInput: string, password: string) {
   const user = await prisma.user.findUnique({ where: { email: emailInput.trim().toLowerCase() } });
