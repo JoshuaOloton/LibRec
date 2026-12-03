@@ -168,17 +168,25 @@ export async function getMoreLikeThis(bookId: number, userId: number | null, n: 
   return items;
 }
 
-/** Onboarding choices: the most common genres, and the books with the most raters. */
+/**
+ * Onboarding choices: the most common genres, the academic subjects, and the books with the most raters.
+ * A subject on the academic shelf is listed once, in `academic` (so "programming" moves there), and the general
+ * genres are the most common of the rest. Picking an academic subject still draws on every book that has it.
+ */
 export async function getOnboardingChoices(genreCount = 24, bookCount = 8) {
   const s = await getSnapshot();
+  const bySize = (a: { slug: string; count: number }, b: { slug: string; count: number }) =>
+    b.count - a.count || a.slug.localeCompare(b.slug);
   const genres = [...s.genreBooks]
+    .filter(([slug]) => !s.academicSubjects.has(slug))
     .map(([slug, ids]) => ({ slug, count: ids.length }))
-    .sort((a, b) => b.count - a.count || a.slug.localeCompare(b.slug))
+    .sort(bySize)
     .slice(0, genreCount);
+  const academic = [...s.academicSubjects].map(([slug, count]) => ({ slug, count })).sort(bySize);
   const popular = topN(s.collab.raterCounts(), bookCount)
     .map((r) => s.books.get(r.bookId))
     .filter((b): b is BookMeta => !!b);
-  return { genres, popular };
+  return { genres, academic, popular };
 }
 
 /** Keep only picks that are real catalogue genres. */

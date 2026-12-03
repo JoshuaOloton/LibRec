@@ -20,6 +20,8 @@ export interface Snapshot {
   books: Map<number, BookMeta>;
   /** genre slug -> ids of the books that have it. */
   genreBooks: Map<string, number[]>;
+  /** Subject slugs of the academic shelf (books with source "academic") -> how many academic books have each. */
+  academicSubjects: Map<string, number>;
 }
 
 const globalForCache = globalThis as unknown as { librecSnapshot?: Promise<Snapshot> | null };
@@ -31,7 +33,7 @@ async function build(): Promise<Snapshot> {
       where: { type: "RATE", ratingValue: { not: null } },
       select: { userId: true, bookId: true, ratingValue: true },
     }),
-    prisma.book.findMany({ select: { id: true, title: true, author: true, genres: true, coverUrl: true } }),
+    prisma.book.findMany({ select: { id: true, title: true, author: true, genres: true, coverUrl: true, source: true } }),
   ]);
 
   const vectors = new Map<number, SparseVector>(features.map((f) => [f.bookId, f.tfidfVector as SparseVector]));
@@ -41,16 +43,20 @@ async function build(): Promise<Snapshot> {
   );
   const engine = new HybridEngine(content, collab);
 
-  const books = new Map(bookRows.map((b) => [b.id, b]));
+  const books = new Map<number, BookMeta>(
+    bookRows.map((b) => [b.id, { id: b.id, title: b.title, author: b.author, genres: b.genres, coverUrl: b.coverUrl }]),
+  );
   const genreBooks = new Map<string, number[]>();
+  const academicSubjects = new Map<string, number>();
   for (const b of bookRows) {
     for (const g of b.genres) {
       const list = genreBooks.get(g);
       if (list) list.push(b.id);
       else genreBooks.set(g, [b.id]);
+      if (b.source === "academic") academicSubjects.set(g, (academicSubjects.get(g) ?? 0) + 1);
     }
   }
-  return { content, collab, engine, books, genreBooks };
+  return { content, collab, engine, books, genreBooks, academicSubjects };
 }
 
 /** The fitted models. Built on first use; concurrent callers share one build. A failed build is not cached. */

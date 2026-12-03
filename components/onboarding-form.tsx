@@ -16,7 +16,7 @@ type Book = { id: number; title: string; author: string; genres: string[]; cover
  * First screen for a patron with no history (TC15). Two ways in, either one ends on Your shelf:
  * pick subjects (one form submit), or rate a few popular books (each rating is saved straight away).
  */
-export function OnboardingForm({ genres, popular }: { genres: Genre[]; popular: Book[] }) {
+export function OnboardingForm({ genres, academic, popular }: { genres: Genre[]; academic: Genre[]; popular: Book[] }) {
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [ratings, setRatings] = useState<Record<number, number>>({});
   const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
@@ -50,31 +50,52 @@ export function OnboardingForm({ genres, popular }: { genres: Genre[]; popular: 
     });
   }
 
+  function chips(list: Genre[]) {
+    return (
+      <ul className="flex flex-wrap gap-2">
+        {list.map((g) => (
+          <li key={g.slug}>
+            <label className="relative inline-flex">
+              <input
+                type="checkbox"
+                name="genre"
+                value={g.slug}
+                checked={picked.has(g.slug)}
+                onChange={() => toggle(g.slug)}
+                className="peer sr-only"
+              />
+              <span className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-rule px-4 text-base peer-checked:border-shelf peer-checked:bg-shelf peer-checked:text-surface peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-shelf">
+                {genreLabel(g.slug)}
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
   return (
     <div className="space-y-10">
       <form action={saveGenresAction} className="space-y-4">
         <fieldset className="space-y-3">
           <legend className="font-serif text-xl font-semibold">Pick 3 or more subjects you enjoy</legend>
           <p className="text-ink-muted">One is enough to start. You can change them later.</p>
-          <ul className="flex flex-wrap gap-2">
-            {genres.map((g) => (
-              <li key={g.slug}>
-                <label className="relative inline-flex">
-                  <input
-                    type="checkbox"
-                    name="genre"
-                    value={g.slug}
-                    checked={picked.has(g.slug)}
-                    onChange={() => toggle(g.slug)}
-                    className="peer sr-only"
-                  />
-                  <span className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-rule px-4 text-base peer-checked:border-shelf peer-checked:bg-shelf peer-checked:text-surface peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-shelf">
-                    {genreLabel(g.slug)}
-                  </span>
-                </label>
-              </li>
-            ))}
-          </ul>
+          {academic.length > 0 && (
+            <div className="space-y-3 pt-1">
+              <h2 className="font-serif text-lg font-semibold">Academic subjects</h2>
+              <p className="text-ink-muted">Textbooks and study material.</p>
+              {chips(academic)}
+            </div>
+          )}
+          <div className="space-y-3 pt-4">
+            {academic.length > 0 && (
+              <>
+                <h2 className="font-serif text-lg font-semibold">General reading</h2>
+                <p className="text-ink-muted">Mix these in with any academic subject.</p>
+              </>
+            )}
+            {chips(genres)}
+          </div>
         </fieldset>
         <Button type="submit" disabled={picked.size === 0}>
           Show my shelf
