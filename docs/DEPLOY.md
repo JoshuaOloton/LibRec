@@ -47,11 +47,19 @@ over whatever is in `.env`. Check the host before every command: `echo "$DATABAS
 
 ```bash
 pg_dump --format=custom --no-owner --file="librec-before-academic-$(date +%F).dump" "$DATABASE_URL"
-pg_restore --list "librec-before-academic-$(date +%F).dump" | head   # the dump must list tables, not be empty
+pg_restore --list "librec-before-academic-$(date +%F).dump" | grep "TABLE DATA public"
 ```
 
-Use a `pg_dump` at least as new as the server's Postgres version. Keep the file outside the repository. If the hosting
-plan has its own backups or point-in-time recovery, note the time you started too.
+The second command must list six public tables with data: `_prisma_migrations`, `book_features`, `books`,
+`interactions`, `recommendation_logs` and `users`. The dump also contains Supabase's own schemas (`auth`, `storage` and
+so on); that is normal.
+
+Use a `pg_dump` at least as new as the server's Postgres version. The dump holds every patron's email and password hash,
+so keep it out of git (`*.dump` is git-ignored) and preferably move it out of the project folder. If the hosting plan
+has its own backups or point-in-time recovery, note the time you started too.
+
+Do not paste a trailing `# comment` after a command in zsh: interactive zsh does not treat `#` as a comment and passes
+the words to the command as arguments.
 
 ## 2. Check the migration state
 
@@ -77,7 +85,7 @@ Use `migrate deploy`, never `migrate dev` or `migrate reset`: those can ask to r
 ## 4. Add the academic books
 
 ```bash
-npx tsx prisma/seed-academic.ts --dry-run   # reads and validates the CSV, touches no database
+npx tsx prisma/seed-academic.ts --dry-run
 npm run db:seed-academic
 ```
 
