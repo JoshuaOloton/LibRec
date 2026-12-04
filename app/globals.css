@@ -376,6 +376,17 @@
     background: var(--sel);
     color: var(--on-sel);
   }
+  /* The same filter as a wrapping pill (catalogue subject dropdown on phones). */
+  .filter-pill {
+    width: auto;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+  .filter-pill[aria-current="true"] {
+    border-color: transparent;
+  }
 
   /* Onboarding subject tiles and 1★–5★ buttons. */
   .pick {
