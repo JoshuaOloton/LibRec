@@ -26,10 +26,19 @@ async function main() {
   await prisma.user.create({
     data: { name: "Test Staff", email: STAFF_EMAIL, passwordHash: await bcrypt.hash(STAFF_PASSWORD, 10), role: "ADMIN" },
   });
+  // Ratings spread over Sep 2024 – Jun 2025 like the dataset's, so Statistics' all-time chart has many months and a long
+  // gap before anything the tests record today (the shape that once pushed the chart wider than a phone screen).
+  let n = 0;
   for (const [i, ratings] of raters.entries()) {
     const reader = await createPatron(`reader${i}@example.com`);
     await prisma.interaction.createMany({
-      data: ratings.map((ratingValue, b) => ({ userId: reader.id, bookId: books[b].id, type: "RATE" as const, ratingValue })),
+      data: ratings.map((ratingValue, b) => ({
+        userId: reader.id,
+        bookId: books[b].id,
+        type: "RATE" as const,
+        ratingValue,
+        timestamp: new Date(Date.UTC(2024, 8 + (n++ % 10), 15)),
+      })),
     });
   }
   await prisma.$disconnect();

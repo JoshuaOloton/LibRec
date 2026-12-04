@@ -49,6 +49,9 @@ test("Statistics: KPI tiles, panels and the range switch", async ({ page }, info
   }
   const range = page.getByRole("navigation", { name: "Time range" });
   await expect(range.getByRole("link", { name: "All time" })).toHaveAttribute("aria-current", "true");
+  // The all-time chart spans many months; its axis labels must not widen the page past the screen.
+  const widths = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+  expect(widths[0]).toBeLessThanOrEqual(widths[1]);
   await page.screenshot({ path: info.outputPath("statistics-all.png"), fullPage: true });
 
   await range.getByRole("link", { name: "This year" }).click();
