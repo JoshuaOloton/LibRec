@@ -125,6 +125,28 @@ select count(*) from interactions i join books b using (book_id)
 And in the app: `/catalogue` shows an **Academic** group first with "All academic (372)", and an academic book's page shows
 "More like this".
 
+## The app's own connection string (Vercel)
+
+The commands above need the direct or **session pooler** string (port 5432). The **deployed app must not use it.**
+The session pooler gives every client its own database connection and allows only 15 (`pool_size`). Each Vercel
+function instance opens a Prisma pool of several connections, and an admin save or delete holds one for a few seconds
+while it refits every book's features. A few instances use up all 15, and pages then fail with
+`FATAL: (EMAXCONNSESSION) max clients reached in session mode`.
+
+In the Vercel project, set `DATABASE_URL` (Production, and Preview if it uses the same database) to the **Transaction
+pooler** string (host `...pooler.supabase.com`, port **6543**, user `postgres.<project-ref>`), with two parameters added:
+
+```
+postgresql://postgres.<project-ref>:PASSWORD@aws-0-<region>.pooler.supabase.com:6543/postgres?sslmode=require&pgbouncer=true&connection_limit=1
+```
+
+- `pgbouncer=true` turns off Prisma's prepared statements, which the transaction pooler cannot handle.
+- `connection_limit=1` keeps each function instance to one connection. Queries a page runs in parallel wait their turn
+  on it, which is fine at this scale.
+
+Then redeploy, because Vercel only reads environment variables at deploy time. Keep using the 5432 string in your shell
+for `migrate deploy`, `pg_dump` and the seed and feature scripts.
+
 ## Never run these against the hosted database
 
 - `npm run db:seed -- --reset` truncates every table.
