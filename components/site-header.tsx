@@ -75,7 +75,7 @@ export async function SiteHeader() {
                   <div className="flex min-w-0 flex-col">
                     <span className="truncate font-semibold">{user.name}</span>
                     <form action={logoutAction}>
-                      <button type="submit" className="min-h-11 text-left text-sm font-medium text-accent hover:text-accent-hover">
+                      <button type="submit" className="min-h-11 text-left text-sm font-medium text-late hover:underline">
                         Log out
                       </button>
                     </form>

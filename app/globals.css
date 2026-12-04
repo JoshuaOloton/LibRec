@@ -17,6 +17,7 @@
   --hero: #0e1424; /* behind the hero photo while it loads */
   --on-panel: #ffffff;
   --on-panel-2: #c9d0e0;
+  --on-panel-danger: #f4a3a3; /* Log out on the staff sidebar: the dark theme's --late, readable on navy */
   --on-hero: #d5dbe7;
   --on-hero-2: #b9c2d4;
   --mint: #7fd1b9;
@@ -531,6 +532,13 @@
   .sidebtn:hover {
     background: var(--glass);
     color: var(--on-panel);
+  }
+  .sidebtn-danger,
+  .sidebtn-danger:hover {
+    color: var(--on-panel-danger);
+  }
+  .sidebtn-danger:hover {
+    background: rgb(244 163 163 / 0.12);
   }
   .side a[aria-current="page"] {
     background: var(--glass-line);
