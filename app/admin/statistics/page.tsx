@@ -49,13 +49,14 @@ export default async function StatisticsPage({ searchParams }: { searchParams: P
           <h1 className="text-[34px]">Statistics</h1>
           <p className="text-[15px] text-ink-3">How the library is being used.</p>
         </div>
-        <nav aria-label="Time range" className="seg-track">
+        {/* Equal-width options that never wrap their labels: four in a row where they fit, two by two on narrow phones. */}
+        <nav aria-label="Time range" className="seg-track grid w-full grid-cols-2 min-[480px]:grid-cols-4 sm:w-auto">
           {RANGES.map((r) => (
             <Link
               key={r}
               href={r === "all" ? "/admin/statistics" : `/admin/statistics?range=${r}`}
               aria-current={r === range ? "true" : undefined}
-              className="seg inline-flex min-h-10 items-center text-sm"
+              className="seg inline-flex min-h-10 items-center justify-center text-sm whitespace-nowrap"
               scroll={false}
             >
               {RANGE_LABEL[r]}
@@ -159,13 +160,34 @@ function bucketLabel(b: ActivityBucket, unit: "week" | "month", spansYears: bool
   return new Intl.DateTimeFormat("en-GB", { ...opts, timeZone: "UTC" }).format(b.start);
 }
 
+/**
+ * The query returns only weeks or months that had activity. Fill the quiet ones with zeros, so evenly spaced bars mean
+ * evenly spaced time (otherwise Jun 2025 → Dec 2026 would look like one step).
+ */
+function withEmptyBuckets(buckets: ActivityBucket[], unit: "week" | "month"): ActivityBucket[] {
+  if (buckets.length < 2) return buckets;
+  const byStart = new Map(buckets.map((b) => [b.start.getTime(), b]));
+  const out: ActivityBucket[] = [];
+  const end = buckets[buckets.length - 1].start.getTime();
+  for (let d = new Date(buckets[0].start); d.getTime() <= end; ) {
+    out.push(byStart.get(d.getTime()) ?? { start: new Date(d), borrows: 0, ratings: 0 });
+    d = unit === "week" ? new Date(d.getTime() + 7 * 86_400_000) : new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1));
+  }
+  return out;
+}
+
 /** Borrows and ratings over the range, as paired bars; the figures are also in a table under "Show the numbers". */
 function Activity({ s }: { s: Statistics }) {
-  const { unit, buckets } = s.activity;
+  const { unit } = s.activity;
+  const buckets = withEmptyBuckets(s.activity.buckets, unit);
   const max = Math.max(1, ...buckets.map((b) => Math.max(b.borrows, b.ratings)));
   const spansYears = new Set(buckets.map((b) => b.start.getUTCFullYear())).size > 1;
-  // Keep the axis readable: at most about 12 labels.
+  // Keep the axis readable: at most about 12 labels, and about 4 on phones (a subset of the same labels).
   const every = Math.max(1, Math.ceil(buckets.length / 12));
+  const everyPhone = every * Math.max(1, Math.ceil(buckets.length / every / 4));
+  // Many months (all time) on a phone: narrow gaps, or the gaps take most of the width and the bars become hairlines.
+  const dense = buckets.length > 16;
+  const columnGap = dense ? "gap-0.5 sm:gap-1.5" : "gap-1.5 sm:gap-2.5";
   const label = `Borrows and ratings per ${unit}, ${RANGE_LABEL[s.range].toLowerCase()}`;
   const synthetic = s.interactionsOverTime.some((m) => m.synthetic > 0);
 
@@ -190,20 +212,33 @@ function Activity({ s }: { s: Statistics }) {
         <p className="text-sm text-muted">No borrows or ratings in this period.</p>
       ) : (
         <>
-          <div role="img" aria-label={label} className="flex h-[220px] items-end gap-1.5 border-b border-line-2 px-1 sm:gap-2.5">
+          <div role="img" aria-label={label} className={`flex h-[220px] items-end border-b border-line-2 px-1 ${columnGap}`}>
             {buckets.map((b) => (
-              <div key={b.start.toISOString()} className="flex h-full flex-1 items-end justify-center gap-[3px]" title={`${bucketLabel(b, unit, spansYears)}: ${b.borrows} borrows, ${b.ratings} ratings`}>
+              <div key={b.start.toISOString()} className={`flex h-full min-w-0 flex-1 items-end justify-center ${dense ? "gap-px" : "gap-[3px]"}`} title={`${bucketLabel(b, unit, spansYears)}: ${b.borrows} borrows, ${b.ratings} ratings`}>
                 <div className="w-[42%] max-w-[18px] rounded-t bg-accent-fill" style={{ height: `${(b.borrows / max) * 100}%` }} />
                 <div className="w-[42%] max-w-[18px] rounded-t bg-bar2" style={{ height: `${(b.ratings / max) * 100}%` }} />
               </div>
             ))}
           </div>
-          <div aria-hidden className="flex gap-1.5 px-1 sm:gap-2.5">
-            {buckets.map((b, i) => (
-              <span key={b.start.toISOString()} className="flex-1 text-center text-xs font-medium whitespace-nowrap text-muted">
-                {i % every === 0 ? bucketLabel(b, unit, spansYears) : ""}
-              </span>
-            ))}
+          {/* Labels float over their column instead of sizing it, so a long label can't widen the axis past the bars (and
+              the page past the screen). The first and last labels are anchored inward so they stay inside the card. */}
+          <div aria-hidden className={`flex h-4 px-1 ${columnGap}`}>
+            {buckets.map((b, i) => {
+              const shown = i % every === 0;
+              const last = buckets.length - 1;
+              const anchor = last > 0 && i === 0 ? "left-0" : last > 0 && i === last ? "right-0" : "left-1/2 -translate-x-1/2";
+              return (
+                <span key={b.start.toISOString()} className="relative min-w-0 flex-1">
+                  {shown && (
+                    <span
+                      className={`absolute top-0 ${anchor} text-xs font-medium whitespace-nowrap text-muted ${i % everyPhone === 0 ? "" : "max-[760px]:hidden"}`}
+                    >
+                      {bucketLabel(b, unit, spansYears)}
+                    </span>
+                  )}
+                </span>
+              );
+            })}
           </div>
         </>
       )}
