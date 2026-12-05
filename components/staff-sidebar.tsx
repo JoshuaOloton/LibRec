@@ -46,12 +46,13 @@ const logoutIcon = (
 
 /**
  * Staff navigation on the navy panel (`side`: kept in place across page transitions). The dark mode switch and Log
- * out sit at the foot.
+ * out sit at the foot. On desktop the panel is pinned to the viewport, one screen tall, so the foot stays at the
+ * bottom of the screen while a long page scrolls; it scrolls itself only if the screen is too short for it.
  */
 export function StaffSidebar() {
   const pathname = usePathname();
   return (
-    <aside className="side flex flex-[1_1_220px] flex-col gap-1.5 bg-panel px-4 py-[22px] text-on-panel min-[761px]:max-w-[260px] min-[761px]:min-h-dvh">
+    <aside className="side flex flex-[1_1_220px] flex-col gap-1.5 bg-panel px-4 py-[22px] text-on-panel min-[761px]:sticky min-[761px]:top-0 min-[761px]:h-dvh min-[761px]:max-w-[260px] min-[761px]:self-start min-[761px]:overflow-y-auto">
       <div className="flex items-center gap-2.5 px-1.5 pb-[18px]">
         <Link href="/admin" className="font-serif text-xl font-bold text-on-panel no-underline">
           LibRec
@@ -69,7 +70,7 @@ export function StaffSidebar() {
       <div className="mt-auto flex flex-col gap-1 border-t border-glass-line pt-4">
         <ThemeToggle variant="sidebar" />
         <form action={logoutAction}>
-          <button type="submit" className="sidebtn w-full">
+          <button type="submit" className="sidebtn sidebtn-danger w-full">
             {logoutIcon}
             Log out
           </button>

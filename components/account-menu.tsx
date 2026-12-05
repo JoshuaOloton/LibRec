@@ -58,7 +58,7 @@ export function AccountMenu({
             {email && <p className="truncate text-sm text-muted">{email}</p>}
           </div>
           <form action={logout}>
-            <button type="submit" className="flex min-h-11 w-full items-center rounded-lg px-3 text-left font-medium hover:bg-hover">
+            <button type="submit" className="flex min-h-11 w-full items-center rounded-lg px-3 text-left font-medium text-late hover:bg-late-bg">
               Log out
             </button>
           </form>

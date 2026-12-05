@@ -63,46 +63,51 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
   const shownGenres = otherGenres.filter((g, i) => i < VISIBLE_GENRES || g.genre === genre);
   const moreGenres = otherGenres.filter((g) => !shownGenres.includes(g));
 
-  const filters = (
-    <div className="flex flex-col gap-1.5">
-      <Filter href={href({ q })} active={!genre && !source}>
-        All subjects
+  // Desktop lists one subject per row beside the results. Phones show the same links as wrapping pills, so the open
+  // dropdown is about a third as tall.
+  const filters = (pills: boolean) => {
+    const group = pills ? "flex flex-wrap gap-2" : "flex flex-col gap-1.5";
+    const pick = (g: { genre: string }) => (
+      <Filter key={g.genre} href={href({ q, genre: g.genre })} active={genre === g.genre} pill={pills}>
+        {genreLabel(g.genre)}
       </Filter>
-      {academicGenres.length > 0 && (
-        <>
-          <h3 className="eyebrow mx-3 mt-4 mb-1.5">Academic</h3>
-          <Filter href={href({ q, source: "academic" })} active={source === "academic" && !genre} count={academicTotal}>
-            All academic
+    );
+    return (
+      <div className="flex flex-col gap-1.5">
+        <div className={group}>
+          <Filter href={href({ q })} active={!genre && !source} pill={pills}>
+            All subjects
           </Filter>
-          {academicGenres.map((g) => (
-            <Filter key={g.genre} href={href({ q, genre: g.genre })} active={genre === g.genre}>
-              {genreLabel(g.genre)}
-            </Filter>
-          ))}
-        </>
-      )}
-      <h3 className="eyebrow mx-3 mt-4 mb-1.5">Fiction &amp; general reading</h3>
-      {shownGenres.map((g) => (
-        <Filter key={g.genre} href={href({ q, genre: g.genre })} active={genre === g.genre}>
-          {genreLabel(g.genre)}
-        </Filter>
-      ))}
-      {moreGenres.length > 0 && (
-        <details className="group">
-          <summary className="flex min-h-10 cursor-pointer items-center rounded-lg px-3 text-[15px] font-semibold text-accent hover:bg-hover">
-            More subjects ({moreGenres.length})
-          </summary>
-          <div className="mt-1.5 flex flex-col gap-1.5">
-            {moreGenres.map((g) => (
-              <Filter key={g.genre} href={href({ q, genre: g.genre })} active={genre === g.genre}>
-                {genreLabel(g.genre)}
+        </div>
+        {academicGenres.length > 0 && (
+          <>
+            <h3 className={`eyebrow mt-4 mb-1.5 ${pills ? "mx-1" : "mx-3"}`}>Academic</h3>
+            <div className={group}>
+              <Filter
+                href={href({ q, source: "academic" })}
+                active={source === "academic" && !genre}
+                count={academicTotal}
+                pill={pills}
+              >
+                All academic
               </Filter>
-            ))}
-          </div>
-        </details>
-      )}
-    </div>
-  );
+              {academicGenres.map(pick)}
+            </div>
+          </>
+        )}
+        <h3 className={`eyebrow mt-4 mb-1.5 ${pills ? "mx-1" : "mx-3"}`}>Fiction &amp; general reading</h3>
+        <div className={group}>{shownGenres.map(pick)}</div>
+        {moreGenres.length > 0 && (
+          <details className="group mt-1.5">
+            <summary className="flex min-h-10 cursor-pointer items-center rounded-lg px-3 text-[15px] font-semibold text-accent hover:bg-hover">
+              More subjects ({moreGenres.length})
+            </summary>
+            <div className={`mt-1.5 ${group}`}>{moreGenres.map(pick)}</div>
+          </details>
+        )}
+      </div>
+    );
+  };
 
   return (
     <>
@@ -116,15 +121,15 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
       <div className="wrap flex flex-wrap items-start gap-10 pt-9 pb-[72px]">
         {/* Desktop: the subject list beside the results. Phones: folded away above them. */}
         <nav aria-label="Filter by subject" className="max-w-[280px] flex-[1_1_240px] max-[760px]:hidden">
-          {filters}
+          {filters(false)}
         </nav>
         <details className="w-full rounded-xl border border-line bg-surface min-[761px]:hidden">
           <summary className="flex min-h-12 cursor-pointer items-center justify-between px-4 font-semibold">
             Subject: {genre ? genreLabel(genre) : source ? "Academic shelf" : "All subjects"}
             <span aria-hidden className="text-muted">▾</span>
           </summary>
-          <nav aria-label="Filter by subject" className="border-t border-line p-2">
-            {filters}
+          <nav aria-label="Filter by subject" className="border-t border-line p-3">
+            {filters(true)}
           </nav>
         </details>
 
@@ -184,9 +189,21 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
   );
 }
 
-function Filter({ href, active, count, children }: { href: string; active: boolean; count?: number; children: React.ReactNode }) {
+function Filter({
+  href,
+  active,
+  count,
+  pill = false,
+  children,
+}: {
+  href: string;
+  active: boolean;
+  count?: number;
+  pill?: boolean;
+  children: React.ReactNode;
+}) {
   return (
-    <Link href={href} className="filter" aria-current={active ? "true" : undefined}>
+    <Link href={href} className={pill ? "filter filter-pill" : "filter"} aria-current={active ? "true" : undefined}>
       <span>{children}</span>
       {count !== undefined && <span className="text-sm opacity-70">{count}</span>}
     </Link>
