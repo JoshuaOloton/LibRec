@@ -10,18 +10,20 @@
 > project root accordingly.
 
 Hybrid book recommender for an academic library (Nigerian HND seminar project, YabaTech Computer Science).
-It combines **content-based filtering** (TF-IDF + cosine similarity) with **collaborative filtering**
-(Pearson user–user similarity). There is a **switching rule** for cold-start patrons and a **weighted
-combiner** for everyone else. This is a **prototype**, not production software. It is evaluated offline against two
-single-technique baselines.
+**Since 2026-12-20 (supervisor feedback) the machine-learning algorithm is LightFM**, a hybrid latent-factor
+matrix-factorisation model trained with the **WARP** loss (DECISIONS 2026-12-20). It serves the app. The earlier
+engines are kept as **baselines** on the same partitions: **content-based filtering** (TF-IDF + cosine),
+**collaborative filtering** (Pearson user–user) and the TF-IDF + Pearson **hybrid** (switching rule for cold-start
+patrons, weighted combiner for everyone else). This is a **prototype**, not production software.
 
 Full requirements, test cases and open questions: `docs/SPEC.md`. Read it before starting a new cycle.
 Record every design decision in `docs/DECISIONS.md`, with the date, the decision and the reason.
 
 ## Why this project exists (it shapes every design decision)
 
-The research contribution is the **comparison**. The hybrid must be benchmarked against the content-only and
-collaborative-only configurations on the **same dataset, same partition, same preprocessing and same metrics**.
+The research contribution is the **comparison**. LightFM must be benchmarked against the content-only,
+collaborative-only and TF-IDF + Pearson hybrid configurations on the **same dataset, same partition, same
+preprocessing and same metrics**.
 Anything that breaks that comparison breaks the project. So:
 
 - The CBF, CF and hybrid components must stay **separable modules behind a common interface**. Each one must be runnable
@@ -37,10 +39,15 @@ Anything that breaks that comparison breaks the project. So:
 - **Auth:** Auth.js (credentials provider) with bcrypt password hashing (NFR6: never plaintext). Roles: `PATRON`,
   `ADMIN`. Admin routes are protected in middleware.
 - **Engine:** plain TypeScript in `src/lib/recommender/`. The maths is hand-written: tokeniser, English stopwords,
-  stemming (a small stemmer package is fine), TF-IDF, cosine and Pearson. No heavy ML libraries.
+  stemming (a small stemmer package is fine), TF-IDF, cosine and Pearson. No ML libraries in the engine; the one
+  exception is LightFM, which is used **only to train** (see below), never at request time.
 - **Scripts:** run with `tsx` (seed, precompute features, evaluation harness).
-- **One-off data prep:** Python + pandas is allowed in `scripts/data/` **only**. It runs offline on the dev machine, writes
-  clean CSVs, and is never deployed. Everything that runs at request time or in evaluation is TypeScript.
+- **One-off data prep:** Python + pandas is allowed in `scripts/data/`. It runs offline on the dev machine, writes
+  clean CSVs, and is never deployed.
+- **LightFM training:** Python (LightFM 1.17, venv in `scripts/ml/.venv`, setup in `scripts/ml/README.md`) is allowed in
+  `scripts/ml/` **for training only**. `train_lightfm.py` reads CSVs and writes learned embeddings as JSON. Feature
+  building and scoring are TypeScript (`lib/recommender/lightfm.ts`), shared by the app and the harness. Nothing Python
+  runs at request time.
 - **Tests:** Vitest (unit/integration), Playwright (UI smoke + TC15).
 - **Deploy:** a single long-running Node server (`next start`, or Docker on a VPS / Railway / Render) + Postgres.
   **Not Vercel serverless for the engine.** Cold starts would rebuild the matrices on every request.
@@ -62,12 +69,15 @@ src/
     content.ts            # ContentRecommender
     collaborative.ts      # CollaborativeRecommender (Pearson)
     normalise.ts          # min-max etc.
-    hybrid.ts             # HybridEngine (switching + weighting)
+    hybrid.ts             # HybridEngine (switching + weighting) — baseline and fallback
+    lightfm.ts            # LightFM features + scoring (the served model)
   lib/evaluation/         # split, metrics (P@N, R@N, F1), runner — imports the SAME engine
   server/services/        # Prisma access, cache of fitted models, logging
 prisma/                   # schema.prisma, migrations, seed.ts
 scripts/
   data/                   # one-off Python data prep (inspect, clean, enrich, sparsify, simulate)
+  ml/                     # LightFM trainer (Python) + the TS bridge that runs it
+  train-lightfm.ts        # train on the live DB and store the served model in trained_models
   precompute-features.ts  # fit TF-IDF over catalogue -> book_features
   evaluate.ts             # evaluation harness CLI
 data/                     # git-ignored
@@ -142,6 +152,16 @@ Run each step as a rerunnable script. Ask for approval at each checkpoint marked
 - `coverUrl`, `isbn` and `contentText` are practical additions to the report's schema. Note them in `DECISIONS.md`.
 
 ## Recommendation algorithm (the core rules — do not change silently)
+
+**LightFM (the served model, DECISIONS 2026-12-20).** Every book and patron is the sum of its feature embeddings;
+`score(u,i) = p_u·q_i + b_u + b_i`, trained with WARP on liked pairs (rated ≥ 4, or borrowed without a rating). Book
+features: id + genres + author (+ top TF-IDF terms if chosen); patron features: liked books + their genres (history,
+not a per-patron id), so any patron is scored from their current history and a new patron from picked genres. Item
+feature set, components and epochs are tuned on the validation split; learning rate 0.05, max_sampled 10, L2 1e-6 are
+fixed. Logged as `HYBRID`; the reason is the patron feature with the largest share of the score. Without a stored model
+the hybrid below serves.
+
+The rules below define the **baselines** (and the fallback engine).
 
 **Score A (content-based).** Run TF-IDF over `contentText`. The patron's preference vector is the rating-weighted
 mean of the vectors of books they interacted with. Score A is the cosine similarity between that vector and each
@@ -221,8 +241,8 @@ on every recommendation, screen layouts, fallback covers and copy rules. Read it
 
 Physical library automation, real circulation beyond the light loan feature in DECISIONS.md (2026-10-23: loan period, due
 date, return, one renewal, displayed late fee; still no copies, holds or payments), Koha or
-any live-system integration, multi-campus deployment, deep learning / neural CF, matrix factorisation (SVD is
-discussed in the report but **not** chosen).
+any live-system integration, multi-campus deployment, deep learning / neural CF. (Matrix factorisation was out of
+scope until 2026-12-20; LightFM is now the chosen model. Plain SVD remains unused.)
 
 ## Conventions
 
