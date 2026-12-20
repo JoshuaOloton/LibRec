@@ -19,7 +19,8 @@ export const dynamic = "force-dynamic";
 const RANKED_SHOWN = 5;
 const UNSEEN_SHOWN = 8;
 
-const SOURCE_LABEL = { CONTENT: "Content-based", COLLABORATIVE: "Collaborative", HYBRID: "Hybrid" } as const;
+// HYBRID rows are produced by the LightFM model (DECISIONS 2026-12-20).
+const SOURCE_LABEL = { CONTENT: "Content-based", COLLABORATIVE: "Collaborative", HYBRID: "LightFM (hybrid)" } as const;
 
 const REASON: Record<ReasonKind, { label: string; colour: string }> = {
   rated: { label: "Because you rated", colour: "var(--sel)" },

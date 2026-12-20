@@ -10,6 +10,7 @@ export async function resetDb() {
     throw new Error("resetDb() only runs against a test schema.");
   }
   await prisma.recommendationLog.deleteMany();
+  await prisma.trainedModel.deleteMany(); // without a model the shelf falls back to the TF-IDF + Pearson hybrid
   await prisma.interaction.deleteMany();
   await prisma.bookFeature.deleteMany();
   await prisma.book.deleteMany();

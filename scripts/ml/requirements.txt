@@ -1,0 +1,8 @@
+# LightFM trainer (Python 3.11). LightFM itself is installed separately: see README.md.
+numpy==1.26.4
+scipy==1.13.1
+scikit-learn==1.5.2
+requests
+setuptools<70
+wheel
+pip<24.1

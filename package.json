@@ -15,7 +15,8 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:seed-academic": "tsx prisma/seed-academic.ts",
     "db:reset-demo": "tsx prisma/reset-demo.ts",
-    "db:features": "tsx scripts/precompute-features.ts"
+    "db:features": "tsx scripts/precompute-features.ts",
+    "model:train": "tsx scripts/train-lightfm.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

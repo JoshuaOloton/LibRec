@@ -46,6 +46,10 @@ next-env.d.ts
 
 /data
 
+# LightFM trainer virtualenv (scripts/ml/README.md)
+/scripts/ml/.venv/
+__pycache__/
+
 # database snapshots (contain patron emails and password hashes)
 *.dump
 
