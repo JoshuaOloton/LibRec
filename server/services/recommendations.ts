@@ -1,4 +1,5 @@
 import { buildHistory } from "@/lib/recommender/history";
+import type { LightFMRecommender } from "@/lib/recommender/lightfm";
 import { topN } from "@/lib/recommender/ranking";
 import type { HistoryItem } from "@/lib/recommender/types";
 import { ALSO_RATED_MIN, reasonText, type Reason } from "@/lib/reason";
@@ -9,7 +10,8 @@ import { getSnapshot, type BookMeta, type Snapshot } from "@/server/services/rec
 export const SHELF_SIZE = 10;
 export const MORE_LIKE_THIS_SIZE = 6;
 
-export type ServedSource = "CONTENT" | "COLLABORATIVE";
+/** HYBRID = produced by the LightFM model, which is one model and has no content / collaborative split. */
+export type ServedSource = "CONTENT" | "COLLABORATIVE" | "HYBRID";
 
 export interface ServedItem {
   book: BookMeta;
@@ -25,7 +27,8 @@ export interface ServedItem {
   rank: number;
 }
 
-export type ShelfPath = "genres" | "content-only" | "weighted";
+/** `lightfm`: the served model. `content-only` / `weighted`: the TF-IDF + Pearson hybrid, used only without a model. */
+export type ShelfPath = "genres" | "lightfm" | "content-only" | "weighted";
 
 export type Shelf =
   /** Nothing to recommend from yet: the patron has no history and has picked no genres. */
@@ -82,9 +85,10 @@ function contentReason(s: Snapshot, history: HistoryItem[], candidate: BookMeta)
 }
 
 /**
- * Your shelf (FR6-FR9): the hybrid engine for a patron with history, the genre path for a brand-new patron who has
- * picked genres. The switching rule lives in the engine: below 3 distinct books it uses content only and never calls CF.
- * `pickedGenres` is only used while the patron has no history.
+ * Your shelf (FR6-FR9). With a trained LightFM model (DECISIONS 2026-12-20) it serves every patron: their vector is
+ * built from their current history, or from their picked genres when they have none. Without a model (or for a
+ * patron the model cannot represent) the TF-IDF + Pearson hybrid serves as before: its switching rule uses content
+ * only below 3 distinct books and never calls CF. `pickedGenres` is only used while the patron has no history.
  */
 export async function getShelf(
   userId: number,
@@ -99,9 +103,18 @@ export async function getShelf(
   if (history.length === 0) {
     const genres = pickedGenres.filter((g) => s.genreBooks.has(g));
     if (genres.length === 0) return { kind: "onboarding" };
-    const items = serveGenres(s, genres, n);
+    const fromModel = s.lightfm ? serveGenresLightFM(s, genres, n) : [];
+    const items = fromModel.length > 0 ? fromModel : serveGenres(s, genres, n);
     if (log) await logServed(userId, items);
     return { kind: "ready", path: "genres", items, basedOn: 0, genres };
+  }
+
+  if (s.lightfm) {
+    const items = serveLightFM(s, s.lightfm, history, n, userId);
+    if (items.length > 0) {
+      if (log) await logServed(userId, items);
+      return { kind: "ready", path: "lightfm", items, basedOn: history.length, genres: [] };
+    }
   }
 
   const path = s.engine.path(history);
@@ -128,6 +141,46 @@ export async function getShelf(
   }
   if (log) await logServed(userId, items);
   return { kind: "ready", path, items, basedOn: history.length, genres: [] };
+}
+
+/**
+ * LightFM picks with the model's own reason: the liked book or genre that contributed most to the score
+ * ("Because you rated X" / "Similar to X, which you borrowed" / "Matches your interest in g").
+ */
+function serveLightFM(s: Snapshot, model: LightFMRecommender, history: HistoryItem[], n: number, userId: number): ServedItem[] {
+  const items: ServedItem[] = [];
+  for (const r of model.recommend(history, n, { userId })) {
+    const book = s.books.get(r.bookId);
+    if (!book) continue;
+    items.push({ book, reason: lightfmReason(s, model, history, book), source: "HYBRID", score: r.score, rank: items.length + 1 });
+  }
+  return items;
+}
+
+function lightfmReason(s: Snapshot, model: LightFMRecommender, history: HistoryItem[], book: BookMeta): Reason {
+  const why = model.explain(history, book.id);
+  if (why?.kind === "book") {
+    const own = s.books.get(why.bookId);
+    if (own) {
+      const rated = history.find((h) => h.bookId === why.bookId)?.ratingValue != null;
+      return { kind: rated ? "rated" : "borrowed", book: own.title };
+    }
+  }
+  if (why?.kind === "genre") return { kind: "interest", genre: genreLabel(why.genre).toLowerCase() };
+  return contentReason(s, history, book);
+}
+
+/** A brand-new patron's picks from LightFM, using their picked genres as features, limited to those genres. */
+function serveGenresLightFM(s: Snapshot, genres: string[], n: number): ServedItem[] {
+  const inGenres = new Set(genres.flatMap((g) => s.genreBooks.get(g) ?? []));
+  const scores = s.lightfm!.score([], { pickedGenres: genres });
+  for (const id of [...scores.keys()]) if (!inGenres.has(id)) scores.delete(id);
+  const items: ServedItem[] = [];
+  for (const r of topN(scores, n)) {
+    const book = s.books.get(r.bookId);
+    if (book) items.push({ book, reason: interestReason(book, genres), source: "HYBRID", score: r.score, rank: items.length + 1 });
+  }
+  return items;
 }
 
 /** Content-based picks from the centroid of the picked genres' books, limited to books that have a picked genre. */

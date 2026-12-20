@@ -1,0 +1,519 @@
+{
+  "generatedAt": "2026-12-20T13:45:11.195Z",
+  "seed": 1,
+  "setting": {
+    "itemFeatures": "metadata+terms",
+    "hyper": {
+      "components": 32,
+      "learningRate": 0.05,
+      "itemAlpha": 0.000001,
+      "userAlpha": 0.000001,
+      "maxSampled": 10
+    },
+    "epochs": 200
+  },
+  "input": {
+    "trainingRows": 75577,
+    "patrons": 4849,
+    "patronsWithPositives": 4741,
+    "books": 1000,
+    "positives": 35400,
+    "positiveRule": "rated >= 4, or borrowed without a rating",
+    "interactionMatrixDensityPct": 0.730047432460301,
+    "itemFeatures": {
+      "distinct": 6138,
+      "byType": {
+        "item": 1000,
+        "genre": 44,
+        "author": 621,
+        "term": 4473
+      },
+      "meanPerBook": 14.802
+    },
+    "userFeatures": {
+      "distinct": 1043,
+      "byType": {
+        "liked": 999,
+        "likes-genre": 44
+      },
+      "meanPerPatron": 17.819344194679314
+    },
+    "sampleBook": {
+      "bookId": 1,
+      "title": "The Hunger Games",
+      "features": [
+        {
+          "feature": "item:1",
+          "weight": 0.1455
+        },
+        {
+          "feature": "genre:young-adult",
+          "weight": 0.1455
+        },
+        {
+          "feature": "genre:dystopian",
+          "weight": 0.1455
+        },
+        {
+          "feature": "genre:fantasy",
+          "weight": 0.1455
+        },
+        {
+          "feature": "author:suzanne collins",
+          "weight": 0.1455
+        },
+        {
+          "feature": "term:capitol",
+          "weight": 0.0365
+        },
+        {
+          "feature": "term:district",
+          "weight": 0.0365
+        },
+        {
+          "feature": "term:katniss",
+          "weight": 0.0365
+        },
+        {
+          "feature": "term:twelv",
+          "weight": 0.027
+        },
+        {
+          "feature": "term:game",
+          "weight": 0.0265
+        },
+        {
+          "feature": "term:sister",
+          "weight": 0.0232
+        },
+        {
+          "feature": "term:surviv",
+          "weight": 0.0217
+        },
+        {
+          "feature": "term:everdeen",
+          "weight": 0.0216
+        },
+        {
+          "feature": "term:particip",
+          "weight": 0.0216
+        },
+        {
+          "feature": "term:place",
+          "weight": 0.0213
+        }
+      ]
+    }
+  },
+  "output": {
+    "trainSeconds": 18.22,
+    "itemFeatureEmbeddings": [
+      6138,
+      32
+    ],
+    "userFeatureEmbeddings": [
+      1043,
+      32
+    ],
+    "parameters": 236973,
+    "scoreFormula": "score(u, i) = p_u . q_i + b_i  (+ b_u, constant per patron)"
+  },
+  "examples": {
+    "warm": {
+      "userId": 370,
+      "trainingHistory": [
+        {
+          "bookId": 253,
+          "title": "The Cuckoo's Calling",
+          "rating": null,
+          "genres": [
+            "mystery",
+            "crime",
+            "thriller"
+          ]
+        },
+        {
+          "bookId": 5201,
+          "title": "Atlantis Found",
+          "rating": 4,
+          "genres": [
+            "adventure",
+            "thriller",
+            "mystery"
+          ]
+        },
+        {
+          "bookId": 5443,
+          "title": "Raise the Titanic!",
+          "rating": 5,
+          "genres": [
+            "adventure",
+            "thriller",
+            "mystery"
+          ]
+        },
+        {
+          "bookId": 5764,
+          "title": "Valhalla Rising",
+          "rating": 4,
+          "genres": [
+            "adventure",
+            "science-fiction",
+            "thriller"
+          ]
+        },
+        {
+          "bookId": 7351,
+          "title": "Trojan Odyssey",
+          "rating": 3,
+          "genres": [
+            "adventure",
+            "thriller",
+            "mystery"
+          ]
+        },
+        {
+          "bookId": 7509,
+          "title": "Pacific Vortex!",
+          "rating": 3,
+          "genres": [
+            "adventure",
+            "thriller",
+            "mystery"
+          ]
+        }
+      ],
+      "patronFeatures": [
+        {
+          "feature": "liked:253",
+          "weight": 0.125
+        },
+        {
+          "feature": "liked:5201",
+          "weight": 0.125
+        },
+        {
+          "feature": "liked:5443",
+          "weight": 0.125
+        },
+        {
+          "feature": "liked:5764",
+          "weight": 0.125
+        },
+        {
+          "feature": "likes-genre:adventure",
+          "weight": 0.125
+        },
+        {
+          "feature": "likes-genre:crime",
+          "weight": 0.0417
+        },
+        {
+          "feature": "likes-genre:mystery",
+          "weight": 0.125
+        },
+        {
+          "feature": "likes-genre:science-fiction",
+          "weight": 0.0417
+        },
+        {
+          "feature": "likes-genre:thriller",
+          "weight": 0.1667
+        }
+      ],
+      "heldOutRelevant": [
+        {
+          "bookId": 6589,
+          "title": "Iceberg"
+        }
+      ],
+      "recommendations": [
+        {
+          "rank": 1,
+          "bookId": 5010,
+          "title": "Inca Gold",
+          "author": "Clive Cussler",
+          "score": 8.4632,
+          "reason": "Matches your interest in adventure",
+          "hit": false
+        },
+        {
+          "rank": 2,
+          "bookId": 6589,
+          "title": "Iceberg",
+          "author": "Clive Cussler",
+          "score": 7.5666,
+          "reason": "Matches your interest in adventure",
+          "hit": true
+        },
+        {
+          "rank": 3,
+          "bookId": 628,
+          "title": "Patriot Games",
+          "author": "Tom Clancy",
+          "score": 6.936,
+          "reason": "Matches your interest in adventure",
+          "hit": false
+        },
+        {
+          "rank": 4,
+          "bookId": 660,
+          "title": "Congo",
+          "author": "Michael Crichton",
+          "score": 6.2926,
+          "reason": "Matches your interest in thriller",
+          "hit": false
+        },
+        {
+          "rank": 5,
+          "bookId": 5521,
+          "title": "The Six Sacred Stones",
+          "author": "Matthew Reilly",
+          "score": 6.0962,
+          "reason": "Matches your interest in adventure",
+          "hit": false
+        },
+        {
+          "rank": 6,
+          "bookId": 588,
+          "title": "The Bourne Supremacy",
+          "author": "Robert Ludlum",
+          "score": 5.9749,
+          "reason": "Matches your interest in adventure",
+          "hit": false
+        },
+        {
+          "rank": 7,
+          "bookId": 1586,
+          "title": "The Beach",
+          "author": "Alex Garland",
+          "score": 5.953,
+          "reason": "Matches your interest in adventure",
+          "hit": false
+        },
+        {
+          "rank": 8,
+          "bookId": 4263,
+          "title": "The Last Oracle",
+          "author": "James Rollins",
+          "score": 5.9472,
+          "reason": "Matches your interest in adventure",
+          "hit": false
+        },
+        {
+          "rank": 9,
+          "bookId": 902,
+          "title": "The Black Echo",
+          "author": "Michael Connelly",
+          "score": 5.7103,
+          "reason": "Matches your interest in mystery",
+          "hit": false
+        },
+        {
+          "rank": 10,
+          "bookId": 6790,
+          "title": "Flight of the Old Dog",
+          "author": "Dale Brown",
+          "score": 5.6069,
+          "reason": "Matches your interest in thriller",
+          "hit": false
+        }
+      ]
+    },
+    "cold": {
+      "userId": 2754,
+      "trainingHistory": [
+        {
+          "bookId": 744,
+          "title": "The Power of Now: A Guide to Spiritual Enlightenment",
+          "rating": 5,
+          "genres": [
+            "religion",
+            "self-help",
+            "non-fiction"
+          ]
+        },
+        {
+          "bookId": 917,
+          "title": "The Blade Itself",
+          "rating": 4,
+          "genres": [
+            "fantasy",
+            "science-fiction",
+            "adventure"
+          ]
+        }
+      ],
+      "patronFeatures": [
+        {
+          "feature": "liked:744",
+          "weight": 0.25
+        },
+        {
+          "feature": "liked:917",
+          "weight": 0.25
+        },
+        {
+          "feature": "likes-genre:adventure",
+          "weight": 0.0833
+        },
+        {
+          "feature": "likes-genre:fantasy",
+          "weight": 0.0833
+        },
+        {
+          "feature": "likes-genre:non-fiction",
+          "weight": 0.0833
+        },
+        {
+          "feature": "likes-genre:religion",
+          "weight": 0.0833
+        },
+        {
+          "feature": "likes-genre:science-fiction",
+          "weight": 0.0833
+        },
+        {
+          "feature": "likes-genre:self-help",
+          "weight": 0.0833
+        }
+      ],
+      "heldOutRelevant": [
+        {
+          "bookId": 719,
+          "title": "A New Earth: Awakening to Your Life's Purpose"
+        }
+      ],
+      "recommendations": [
+        {
+          "rank": 1,
+          "bookId": 719,
+          "title": "A New Earth: Awakening to Your Life's Purpose",
+          "author": "Eckhart Tolle",
+          "score": 6.7851,
+          "reason": "Matches your interest in religion",
+          "hit": true
+        },
+        {
+          "rank": 2,
+          "bookId": 1847,
+          "title": "Illusions: The Adventures of a Reluctant Messiah",
+          "author": "Richard Bach",
+          "score": 6.1621,
+          "reason": "Matches your interest in religion",
+          "hit": false
+        },
+        {
+          "rank": 3,
+          "bookId": 603,
+          "title": "The Hero of Ages",
+          "author": "Brandon Sanderson",
+          "score": 5.9522,
+          "reason": "Matches your interest in adventure",
+          "hit": false
+        },
+        {
+          "rank": 4,
+          "bookId": 746,
+          "title": "The Lies of Locke Lamora",
+          "author": "Scott Lynch",
+          "score": 5.6813,
+          "reason": "Because you rated The Blade Itself",
+          "hit": false
+        },
+        {
+          "rank": 5,
+          "bookId": 562,
+          "title": "The Way of Kings",
+          "author": "Brandon Sanderson",
+          "score": 5.2294,
+          "reason": "Matches your interest in adventure",
+          "hit": false
+        },
+        {
+          "rank": 6,
+          "bookId": 412,
+          "title": "The Five Love Languages: How to Express Heartfelt Commitment to Your Mate",
+          "author": "Gary Chapman",
+          "score": 5.2107,
+          "reason": "Matches your interest in religion",
+          "hit": false
+        },
+        {
+          "rank": 7,
+          "bookId": 790,
+          "title": "The Four Agreements: A Practical Guide to Personal Freedom",
+          "author": "Miguel Ruiz",
+          "score": 5.1947,
+          "reason": "Matches your interest in religion",
+          "hit": false
+        },
+        {
+          "rank": 8,
+          "bookId": 389,
+          "title": "The Final Empire",
+          "author": "Brandon Sanderson",
+          "score": 4.9502,
+          "reason": "Matches your interest in adventure",
+          "hit": false
+        },
+        {
+          "rank": 9,
+          "bookId": 303,
+          "title": "The Secret",
+          "author": "Rhonda Byrne",
+          "score": 4.8952,
+          "reason": "Matches your interest in religion",
+          "hit": false
+        },
+        {
+          "rank": 10,
+          "bookId": 702,
+          "title": "The Hundred-Year-Old Man Who Climbed Out of the Window and Disappeared",
+          "author": "Jonas Jonasson",
+          "score": 4.7707,
+          "reason": "Because you rated The Power of Now: A Guide to Spiritual Enlightenment",
+          "hit": false
+        }
+      ]
+    },
+    "onboarding": {
+      "pickedGenres": [
+        "fantasy",
+        "young-adult"
+      ],
+      "top5": [
+        {
+          "rank": 1,
+          "bookId": 351,
+          "title": "Clockwork Prince",
+          "score": 11.3953
+        },
+        {
+          "rank": 2,
+          "bookId": 684,
+          "title": "The House of Hades",
+          "score": 11.2211
+        },
+        {
+          "rank": 3,
+          "bookId": 428,
+          "title": "The Mark of Athena",
+          "score": 11.0874
+        },
+        {
+          "rank": 4,
+          "bookId": 581,
+          "title": "Scarlet",
+          "score": 10.7672
+        },
+        {
+          "rank": 5,
+          "bookId": 294,
+          "title": "The Son of Neptune",
+          "score": 10.7425
+        }
+      ]
+    }
+  }
+}

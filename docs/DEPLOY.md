@@ -1,7 +1,8 @@
 # Deploying to the hosted database
 
 How to bring the hosted database (for example Supabase) up to date with a merged branch that adds the academic shelf.
-It is a checklist: run the steps in order, and stop at the first one that does not give the result shown.
+It is a checklist: run the steps in order, and stop at the first one that does not give the result shown. To switch
+the hosted app to the LightFM model, see [Serving LightFM](#serving-lightfm) below.
 
 **Take a snapshot first (step 1). Do not skip it.** The commands below change the schema and rewrite every row in
 `book_features`.
@@ -124,6 +125,91 @@ select count(*) from interactions i join books b using (book_id)
 
 And in the app: `/catalogue` shows an **Academic** group first with "All academic (372)", and an academic book's page shows
 "More like this".
+
+## Serving LightFM
+
+How to bring the hosted database up to date with the LightFM change (DECISIONS 2026-12-20). It adds one table,
+`trained_models`, and stores the trained model in it. Until a model row exists, the app serves the TF-IDF + Pearson
+hybrid.
+
+| Step | Effect on the hosted database |
+|---|---|
+| `prisma migrate deploy` | Creates the `trained_models` table and an index. Additive: no existing table or row is touched. |
+| `model:train` | Trains LightFM on every patron interaction in the database (staff accounts excluded) and inserts one row with the learned embeddings. Keeps the newest 3 rows and deletes older ones. |
+
+**Order matters.** The new app code reads `trained_models` and fails if the table is missing, so migrate **before**
+deploying the new code. The old code ignores the table, so the migration is safe while it is still live.
+
+### Before you start
+
+- The connection string rules in [Before you start](#before-you-start) apply: port **5432**, the direct connection or
+  the **Session pooler**, never the Transaction pooler (6543). If the direct host fails with `could not translate host
+  name "db.<project-ref>.supabase.co"`, the host is IPv6-only and your network has no IPv6: use the Session pooler
+  string (host `aws-0-<region>.pooler.supabase.com`, user `postgres.<project-ref>`).
+- Training runs on **your machine**, not on the server. It needs the Python virtual environment in `scripts/ml/.venv`
+  (setup: [scripts/ml/README.md](../scripts/ml/README.md)) and `results/lightfm-sweep-validation.json`, which holds the
+  setting chosen on validation.
+
+```bash
+export DATABASE_URL='postgresql://postgres.<project-ref>:PASSWORD@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require'
+echo "$DATABASE_URL" | sed 's#//[^@]*@#//***@#'
+```
+
+### Steps
+
+1. **Snapshot.**
+
+   ```bash
+   pg_dump --format=custom --no-owner --file="librec-before-lightfm-$(date +%F).dump" "$DATABASE_URL"
+   ```
+
+   If it reports `server version mismatch`, use a newer `pg_dump` (`brew install postgresql@17`, then
+   `/opt/homebrew/opt/postgresql@17/bin/pg_dump`).
+
+2. **Check the migration state.** `npx prisma migrate status` should list `20261220120000_trained_model` as pending.
+   Stop if anything else unexpected appears (see [step 2](#2-check-the-migration-state) above).
+
+3. **Apply the migration.** `npx prisma migrate deploy`. Never `migrate dev` or `migrate reset`.
+
+4. **Train and store the model.**
+
+   ```bash
+   npm run model:train
+   ```
+
+   Expected (about 30 s): `Stored trained_models row N: <patrons> patrons, <books> books, <positives> positives`. The
+   book count includes the academic shelf and any admin-added books. On 2026-12-20 the first hosted run gave
+   `row 1: 4854 patrons, 1372 books, 44344 positives, 31.3s`.
+
+5. **Clear the variable.** `unset DATABASE_URL`, or close the terminal, so later local commands do not hit the hosted
+   database.
+
+6. **Deploy the new app code** (merge, let Vercel redeploy). Vercel's own `DATABASE_URL` stays on the Transaction
+   pooler, as described in the next section.
+
+7. **Check.**
+
+   ```sql
+   select model_id, kind, trained_at from trained_models;   -- one or more lightfm rows
+   ```
+
+   In the app, a patron with history gets recommendations, and the admin statistics page shows new items as
+   "LightFM (hybrid)".
+
+### Retraining
+
+Rerun step 4 (with steps 1 and 5) after a large batch of new ratings, borrows or books. Between runs nothing goes stale
+in a way that matters: a patron's vector is rebuilt from their current history on every request, and a new book is
+scored from its genres, author and description terms. The app picks up a new row on its next cache rebuild, or at once
+after a redeploy.
+
+### Rolling back
+
+- **Back to the hybrid, keeping the new code:** `delete from trained_models;` then redeploy (or wait for the cache to
+  rebuild). Without a model row the app serves the TF-IDF + Pearson hybrid.
+- **Back to the old code:** redeploy the previous commit. It ignores `trained_models`; the table can stay.
+- **Drop the table** (only with the old code live): `drop table trained_models;` and
+  `delete from _prisma_migrations where migration_name = '20261220120000_trained_model';`.
 
 ## The app's own connection string (Vercel)
 

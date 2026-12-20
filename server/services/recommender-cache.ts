@@ -1,8 +1,10 @@
 import { CollaborativeRecommender } from "@/lib/recommender/collaborative";
 import { ContentRecommender } from "@/lib/recommender/content";
 import { HybridEngine } from "@/lib/recommender/hybrid";
+import { buildItemFeatures, LightFMRecommender } from "@/lib/recommender/lightfm";
 import type { SparseVector } from "@/lib/recommender/tfidf";
 import { prisma } from "@/server/db";
+import { loadLightFMModel } from "@/server/services/lightfm-model";
 
 export interface BookMeta {
   id: number;
@@ -16,7 +18,11 @@ export interface BookMeta {
 export interface Snapshot {
   content: ContentRecommender;
   collab: CollaborativeRecommender;
+  /** The TF-IDF + Pearson hybrid: now a baseline, served only until a LightFM model has been trained. */
   engine: HybridEngine;
+  /** The served model (DECISIONS 2026-12-20); null when trained_models is empty. */
+  lightfm: LightFMRecommender | null;
+  lightfmInfo: { id: number; trainedAt: Date } | null;
   books: Map<number, BookMeta>;
   /** genre slug -> ids of the books that have it. */
   genreBooks: Map<string, number[]>;
@@ -27,13 +33,17 @@ export interface Snapshot {
 const globalForCache = globalThis as unknown as { librecSnapshot?: Promise<Snapshot> | null };
 
 async function build(): Promise<Snapshot> {
-  const [features, ratings, bookRows] = await Promise.all([
+  const [features, ratings, bookRows, stored] = await Promise.all([
     prisma.bookFeature.findMany({ select: { bookId: true, tfidfVector: true } }),
     prisma.interaction.findMany({
       where: { type: "RATE", ratingValue: { not: null } },
       select: { userId: true, bookId: true, ratingValue: true },
     }),
-    prisma.book.findMany({ select: { id: true, title: true, author: true, genres: true, coverUrl: true, source: true } }),
+    prisma.book.findMany({
+      select: { id: true, title: true, author: true, genres: true, coverUrl: true, source: true, contentText: true },
+      orderBy: { id: "asc" },
+    }),
+    loadLightFMModel(prisma),
   ]);
 
   const vectors = new Map<number, SparseVector>(features.map((f) => [f.bookId, f.tfidfVector as SparseVector]));
@@ -56,7 +66,23 @@ async function build(): Promise<Snapshot> {
       if (b.source === "academic") academicSubjects.set(g, (academicSubjects.get(g) ?? 0) + 1);
     }
   }
-  return { content, collab, engine, books, genreBooks, academicSubjects };
+  // LightFM: book vectors are rebuilt from the current catalogue with the stored model's feature settings, so books
+  // added since training are scored from their genres, author and terms.
+  let lightfm: LightFMRecommender | null = null;
+  if (stored) {
+    const bookGenres = new Map(bookRows.map((b) => [b.id, b.genres]));
+    const itemFeatures = buildItemFeatures(bookRows, {
+      itemFeatures: stored.setting.itemFeatures,
+      termsPerBook: stored.setting.termsPerBook,
+    });
+    lightfm = new LightFMRecommender(stored.params, itemFeatures, bookGenres, {
+      userFeatures: stored.setting.userFeatures,
+      positiveMinRating: stored.setting.positiveMinRating,
+    });
+  }
+  const lightfmInfo = stored ? { id: stored.id, trainedAt: stored.trainedAt } : null;
+
+  return { content, collab, engine, lightfm, lightfmInfo, books, genreBooks, academicSubjects };
 }
 
 /** The fitted models. Built on first use; concurrent callers share one build. A failed build is not cached. */

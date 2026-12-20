@@ -110,6 +110,20 @@ model BookFeature {
   @@map("book_features")
 }
 
+/// A trained LightFM model (DECISIONS 2026-12-20). A supporting table, not one of the five core entities: it holds
+/// the learned per-feature embeddings and biases that scripts/train-lightfm.ts writes, and the app serves the newest
+/// row. HYBRID in RecommendationLog marks items it produced.
+model TrainedModel {
+  id        Int      @id @default(autoincrement()) @map("model_id")
+  kind      String                                 // "lightfm"
+  setting   Json                                   // item feature set, hyperparameters, epochs, seed
+  params    Json                                   // the LightFMModel written by scripts/ml/train_lightfm.py
+  trainedAt DateTime @default(now()) @map("trained_at")
+
+  @@index([kind, trainedAt])
+  @@map("trained_models")
+}
+
 /// Every served recommendation and the component that produced it (FR9).
 model RecommendationLog {
   id              Int             @id @default(autoincrement()) @map("log_id")

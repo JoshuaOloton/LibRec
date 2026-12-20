@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-14T13:28:38.010Z",
+  "generatedAt": "2026-12-20T13:50:20.779Z",
   "n": 10,
   "seeds": [
     1,
@@ -10,24 +10,65 @@
   ],
   "alpha": 0.05,
   "tunedContentWeight": 0.8,
+  "lightfm": {
+    "lightfm": {
+      "itemFeatures": "metadata+terms",
+      "hyper": {
+        "components": 32,
+        "learningRate": 0.05,
+        "itemAlpha": 0.000001,
+        "userAlpha": 0.000001,
+        "maxSampled": 10
+      },
+      "epochs": 200
+    },
+    "lightfm-mf": {
+      "itemFeatures": "identity",
+      "hyper": {
+        "components": 32,
+        "learningRate": 0.05,
+        "itemAlpha": 0.000001,
+        "userAlpha": 0.000001,
+        "maxSampled": 10
+      },
+      "epochs": 100
+    }
+  },
   "protocol": {
     "quantity": "per-patron F1@N, difference = first - second, over the patrons evaluated in that seed (same patrons for both)",
     "segments": {
       "all": "every evaluated patron",
-      "warm": "patrons with >= 3 distinct training books (in the cold segment the hybrid equals content by construction)"
+      "cold": "patrons with < 3 distinct training books (the TF-IDF + Pearson hybrid equals content-based here by construction; LightFM does not)",
+      "warm": "patrons with >= 3 distinct training books"
     },
-    "perSeed": "Wilcoxon signed-rank, normal approximation, tie-corrected variance, continuity correction, zeros dropped, two-sided; Holm-adjusted across the three comparisons within a seed and segment",
-    "acrossSeeds": "paired t-test on the per-seed mean differences, two-sided; Holm-adjusted across the three comparisons",
+    "perSeed": "Wilcoxon signed-rank, normal approximation, tie-corrected variance, continuity correction, zeros dropped, two-sided; Holm-adjusted across the 6 comparisons within a seed and segment",
+    "acrossSeeds": "paired t-test on the per-seed mean differences, two-sided; Holm-adjusted across the 6 comparisons",
     "effectSizes": "rank-biserial correlation (Wilcoxon, positive favours the first); Cohen's d_z (t-test)",
-    "decisionRule": "reject H0 against a baseline only if the hybrid is better (positive mean difference) and the Holm-adjusted Wilcoxon p < alpha in all seeds; the t-test is a robustness check"
+    "decisionRule": "reject H0 against a baseline only if LightFM is better (positive mean difference) and the Holm-adjusted Wilcoxon p < alpha in all seeds; the t-test is a robustness check"
   },
   "reproducesFinal": {
+    "lightfm": 0,
+    "lightfm-mf": 0,
     "content": 0,
     "collab": 0,
     "hybrid": 0,
     "hybrid-tuned": 0
   },
   "seedMeans": {
+    "lightfm": [
+      0.0678970499805709,
+      0.06917875959776702,
+      0.07199020608100343,
+      0.06891773288397088,
+      0.0699699770288011
+    ],
+    "lightfm-mf": [
+      0.06970269941382098,
+      0.07140930704705521,
+      0.07353659211352782,
+      0.07136105542201772,
+      0.07051678441771372
+    ],
     "content": [
       0.04965588221088936,
       0.05091691967615753,
@@ -58,6 +99,326 @@
     ]
   },
   "comparisons": {
+    "lightfm-vs-hybrid/all": {
+      "label": "LightFM vs TF-IDF + Pearson hybrid (tuned)",
+      "first": "lightfm",
+      "second": "hybrid-tuned",
+      "segment": "all",
+      "perSeed": [
+        {
+          "seed": 1,
+          "n": 954,
+          "zeros": 2583,
+          "wPlus": 300477,
+          "wMinus": 155058,
+          "z": 8.590170277291467,
+          "p": 8.684053099168427e-18,
+          "rankBiserial": 0.3192268431624354,
+          "meanDiff": 0.01463605662078943,
+          "pHolm": 3.4736212396673707e-17
+        },
+        {
+          "seed": 2,
+          "n": 1006,
+          "zeros": 2576,
+          "wPlus": 334396,
+          "wMinus": 172125,
+          "z": 8.855498282251084,
+          "p": 8.331080253812235e-19,
+          "rankBiserial": 0.3203638151231637,
+          "meanDiff": 0.01442285257685788,
+          "pHolm": 3.332432101524894e-18
+        },
+        {
+          "seed": 3,
+          "n": 1040,
+          "zeros": 2531,
+          "wPlus": 364710,
+          "wMinus": 176610,
+          "z": 9.77193623561662,
+          "p": 1.4858483997911319e-22,
+          "rankBiserial": 0.34748392817557083,
+          "meanDiff": 0.016164805126951145,
+          "pHolm": 5.9433935991645275e-22
+        },
+        {
+          "seed": 4,
+          "n": 978,
+          "zeros": 2571,
+          "wPlus": 312919.5,
+          "wMinus": 165811.5,
+          "z": 8.38166836133739,
+          "p": 5.2182691877778227e-17,
+          "rankBiserial": 0.30728739104006214,
+          "meanDiff": 0.013115493504335416,
+          "pHolm": 2.087307675111129e-16
+        },
+        {
+          "seed": 5,
+          "n": 1001,
+          "zeros": 2514,
+          "wPlus": 335403.5,
+          "wMinus": 166097.5,
+          "z": 9.31223596179273,
+          "p": 1.2516907725149456e-20,
+          "rankBiserial": 0.3375985292152957,
+          "meanDiff": 0.015716626413220844,
+          "pHolm": 5.0067630900597824e-20
+        }
+      ],
+      "acrossSeeds": {
+        "n": 5,
+        "meanDiff": 0.014811166848431034,
+        "sd": 0.0011946707985625504,
+        "t": 27.722093767615505,
+        "df": 4,
+        "p": 0.000010071382913512468,
+        "dz": 12.397697228602306,
+        "pHolm": 0.00004028553165404987
+      },
+      "verdict": "first significantly better in every seed",
+      "significantInSeeds": 5
+    },
+    "lightfm-vs-content/all": {
+      "label": "LightFM vs content-based",
+      "first": "lightfm",
+      "second": "content",
+      "segment": "all",
+      "perSeed": [
+        {
+          "seed": 1,
+          "n": 953,
+          "zeros": 2584,
+          "wPlus": 318299,
+          "wMinus": 136282,
+          "z": 10.766661630290963,
+          "p": 4.946114747750638e-27,
+          "rankBiserial": 0.40040608824389934,
+          "meanDiff": 0.018241167769681415,
+          "pHolm": 2.473057373875319e-26
+        },
+        {
+          "seed": 2,
+          "n": 994,
+          "zeros": 2588,
+          "wPlus": 342936,
+          "wMinus": 151579,
+          "z": 10.635552312563451,
+          "p": 2.0361871021228602e-26,
+          "rankBiserial": 0.3869589395670505,
+          "meanDiff": 0.018261839921609336,
+          "pHolm": 1.0180935510614301e-25
+        },
+        {
+          "seed": 3,
+          "n": 1026,
+          "zeros": 2545,
+          "wPlus": 382098.5,
+          "wMinus": 144752.5,
+          "z": 12.590332789168881,
+          "p": 2.386650407293923e-36,
+          "rankBiserial": 0.4504992872747703,
+          "meanDiff": 0.02111853600685201,
+          "pHolm": 1.1933252036469615e-35
+        },
+        {
+          "seed": 4,
+          "n": 969,
+          "zeros": 2580,
+          "wPlus": 330892.5,
+          "wMinus": 139072.5,
+          "z": 11.086945012422525,
+          "p": 1.4516080404931138e-28,
+          "rankBiserial": 0.4081580543231943,
+          "meanDiff": 0.01853389401994639,
+          "pHolm": 7.2580402024655695e-28
+        },
+        {
+          "seed": 5,
+          "n": 987,
+          "zeros": 2528,
+          "wPlus": 350388.5,
+          "wMinus": 137189.5,
+          "z": 11.979756934587144,
+          "p": 4.536518089103971e-33,
+          "rankBiserial": 0.43726132024004366,
+          "meanDiff": 0.020906256602851028,
+          "pHolm": 2.2682590445519856e-32
+        }
+      ],
+      "acrossSeeds": {
+        "n": 5,
+        "meanDiff": 0.019412338864188174,
+        "sd": 0.0014671276182888356,
+        "t": 29.586594077762193,
+        "df": 4,
+        "p": 0.000007770895213308514,
+        "dz": 13.231527116113792,
+        "pHolm": 0.00003885447606654257
+      },
+      "verdict": "first significantly better in every seed",
+      "significantInSeeds": 5
+    },
+    "lightfm-vs-collab/all": {
+      "label": "LightFM vs collaborative",
+      "first": "lightfm",
+      "second": "collab",
+      "segment": "all",
+      "perSeed": [
+        {
+          "seed": 1,
+          "n": 1257,
+          "zeros": 2280,
+          "wPlus": 745332.5,
+          "wMinus": 45320.5,
+          "z": 27.454455007965663,
+          "p": 6.146810988636023e-166,
+          "rankBiserial": 0.885359316919053,
+          "meanDiff": 0.05668591928508156,
+          "pHolm": 3.688086593181614e-165
+        },
+        {
+          "seed": 2,
+          "n": 1244,
+          "zeros": 2338,
+          "wPlus": 731814,
+          "wMinus": 42576,
+          "z": 27.47556907886944,
+          "p": 3.439301710383029e-166,
+          "rankBiserial": 0.8900399023747724,
+          "meanDiff": 0.0573344724652741,
+          "pHolm": 2.0635810262298174e-165
+        },
+        {
+          "seed": 3,
+          "n": 1313,
+          "zeros": 2258,
+          "wPlus": 817837,
+          "wMinus": 44804,
+          "z": 28.46084124976554,
+          "p": 3.5781752933349196e-178,
+          "rankBiserial": 0.8961236481920057,
+          "meanDiff": 0.06027428035639664,
+          "pHolm": 2.1469051760009517e-177
+        },
+        {
+          "seed": 4,
+          "n": 1253,
+          "zeros": 2296,
+          "wPlus": 742284,
+          "wMinus": 43347,
+          "z": 27.57745018390108,
+          "p": 2.0745221449994573e-167,
+          "rankBiserial": 0.8896504847695674,
+          "meanDiff": 0.05727102802335318,
+          "pHolm": 1.2447132869996744e-166
+        },
+        {
+          "seed": 5,
+          "n": 1286,
+          "zeros": 2229,
+          "wPlus": 784908,
+          "wMinus": 42633,
+          "z": 28.14708189658487,
+          "p": 2.6017992862873826e-174,
+          "rankBiserial": 0.8969646216924599,
+          "meanDiff": 0.05955746635313249,
+          "pHolm": 1.5610795717724297e-173
+        }
+      ],
+      "acrossSeeds": {
+        "n": 5,
+        "meanDiff": 0.05822463329664764,
+        "sd": 0.0015848412505952126,
+        "t": 82.14970298596485,
+        "df": 4,
+        "p": 1.3161286963607783e-7,
+        "dz": 36.738464041606974,
+        "pHolm": 7.89677217816467e-7
+      },
+      "verdict": "first significantly better in every seed",
+      "significantInSeeds": 5
+    },
+    "lightfm-vs-mf/all": {
+      "label": "LightFM vs LightFM without book metadata (ablation)",
+      "first": "lightfm",
+      "second": "lightfm-mf",
+      "segment": "all",
+      "perSeed": [
+        {
+          "seed": 1,
+          "n": 550,
+          "zeros": 2987,
+          "wPlus": 67376.5,
+          "wMinus": 84148.5,
+          "z": -2.263291549085411,
+          "p": 0.02361772289972591,
+          "rankBiserial": -0.11068800527965682,
+          "meanDiff": -0.0018056494332500928,
+          "pHolm": 0.02361772289972591
+        },
+        {
+          "seed": 2,
+          "n": 506,
+          "zeros": 3076,
+          "wPlus": 56540,
+          "wMinus": 71731,
+          "z": -2.320288503877708,
+          "p": 0.02032527559637934,
+          "rankBiserial": -0.11842895120487094,
+          "meanDiff": -0.0022305474492882106,
+          "pHolm": 0.02032527559637934
+        },
+        {
+          "seed": 3,
+          "n": 546,
+          "zeros": 3025,
+          "wPlus": 68661,
+          "wMinus": 80670,
+          "z": -1.637624067775046,
+          "p": 0.10150013922665657,
+          "rankBiserial": -0.08041866725596158,
+          "meanDiff": -0.0015463860325243683,
+          "pHolm": 0.10150013922665657
+        },
+        {
+          "seed": 4,
+          "n": 507,
+          "zeros": 3042,
+          "wPlus": 57598,
+          "wMinus": 71180,
+          "z": -2.070230047820529,
+          "p": 0.038430806693367646,
+          "rankBiserial": -0.10546832533507276,
+          "meanDiff": -0.0024433225380468167,
+          "pHolm": 0.038430806693367646
+        },
+        {
+          "seed": 5,
+          "n": 522,
+          "zeros": 2993,
+          "wPlus": 66577.5,
+          "wMinus": 69925.5,
+          "z": -0.48789950351004524,
+          "p": 0.6256210262028168,
+          "rankBiserial": -0.02452693347398958,
+          "meanDiff": -0.0005468073889126516,
+          "pHolm": 0.6256210262028168
+        }
+      ],
+      "acrossSeeds": {
+        "n": 5,
+        "meanDiff": -0.0017145425684044258,
+        "sd": 0.000741209115575996,
+        "t": -5.172404997056863,
+        "df": 4,
+        "p": 0.006640962742716635,
+        "dz": -2.313169836115749,
+        "pHolm": 0.006640962742716635
+      },
+      "verdict": "no consistent significant difference",
+      "significantInSeeds": 3
+    },
     "tuned-vs-content/all": {
       "label": "Hybrid (tuned 0.8/0.2) vs content-based",
       "first": "hybrid-tuned",
@@ -74,7 +435,7 @@
           "p": 3.332940193861334e-7,
           "rankBiserial": 0.39373005292287805,
           "meanDiff": 0.003605111148892016,
-          "pHolm": 6.665880387722668e-7
+          "pHolm": 9.998820581584003e-7
         },
         {
           "seed": 2,
@@ -86,7 +447,7 @@
           "p": 6.669761676572825e-9,
           "rankBiserial": 0.45031133250311334,
           "meanDiff": 0.0038389873447514542,
-          "pHolm": 1.333952335314565e-8
+          "pHolm": 2.0009285029718474e-8
         },
         {
           "seed": 3,
@@ -98,7 +459,7 @@
           "p": 5.871841422448793e-13,
           "rankBiserial": 0.5260396424407306,
           "meanDiff": 0.004953730879900841,
-          "pHolm": 1.1743682844897587e-12
+          "pHolm": 1.761552426734638e-12
         },
         {
           "seed": 4,
@@ -110,7 +471,7 @@
           "p": 3.428256901254016e-13,
           "rankBiserial": 0.5343952215032355,
           "meanDiff": 0.0054184005156109934,
-          "pHolm": 6.856513802508032e-13
+          "pHolm": 1.0284770703762048e-12
         },
         {
           "seed": 5,
@@ -122,7 +483,7 @@
           "p": 6.198669070596245e-12,
           "rankBiserial": 0.5091389184184356,
           "meanDiff": 0.005189630189630183,
-          "pHolm": 1.239733814119249e-11
+          "pHolm": 1.8596007211788734e-11
         }
       ],
       "acrossSeeds": {
@@ -133,87 +494,7 @@
         "df": 4,
         "p": 0.000235896326345473,
         "dz": 5.588473385570285,
-        "pHolm": 0.0002880039328897767
-      },
-      "verdict": "first significantly better in every seed",
-      "significantInSeeds": 5
-    },
-    "tuned-vs-collab/all": {
-      "label": "Hybrid (tuned 0.8/0.2) vs collaborative",
-      "first": "hybrid-tuned",
-      "second": "collab",
-      "segment": "all",
-      "perSeed": [
-        {
-          "seed": 1,
-          "n": 988,
-          "zeros": 2549,
-          "wPlus": 456576.5,
-          "wMinus": 31989.5,
-          "z": 23.889325048647535,
-          "p": 3.954398057899555e-126,
-          "rankBiserial": 0.8690473753801943,
-          "meanDiff": 0.04204986266429197,
-          "pHolm": 1.1863194173698664e-125
-        },
-        {
-          "seed": 2,
-          "n": 1015,
-          "zeros": 2567,
-          "wPlus": 480100.5,
-          "wMinus": 35519.5,
-          "z": 23.99191258414604,
-          "p": 3.377494413388359e-127,
-          "rankBiserial": 0.8622260579496528,
-          "meanDiff": 0.04291161988841597,
-          "pHolm": 1.0132483240165078e-126
-        },
-        {
-          "seed": 3,
-          "n": 1008,
-          "zeros": 2563,
-          "wPlus": 484391,
-          "wMinus": 24145,
-          "z": 25.122173225867396,
-          "p": 2.847421018548182e-139,
-          "rankBiserial": 0.9050411376972328,
-          "meanDiff": 0.04410947522944534,
-          "pHolm": 8.542263055644546e-139
-        },
-        {
-          "seed": 4,
-          "n": 1014,
-          "zeros": 2535,
-          "wPlus": 482243.5,
-          "wMinus": 32361.5,
-          "z": 24.330728110791796,
-          "p": 9.274497111731048e-131,
-          "rankBiserial": 0.8742278057927926,
-          "meanDiff": 0.04415553451901754,
-          "pHolm": 2.7823491335193146e-130
-        },
-        {
-          "seed": 5,
-          "n": 971,
-          "zeros": 2544,
-          "wPlus": 447899,
-          "wMinus": 24007,
-          "z": 24.472075584694235,
-          "p": 2.930003602593763e-132,
-          "rankBiserial": 0.8982551609854504,
-          "meanDiff": 0.043840839939911586,
-          "pHolm": 8.79001080778129e-132
-        }
-      ],
-      "acrossSeeds": {
-        "n": 5,
-        "meanDiff": 0.0434134664482166,
-        "sd": 0.0009122782738521362,
-        "t": 106.4099243613609,
-        "df": 4,
-        "p": 4.6769966287274656e-8,
-        "dz": 47.58796487052276,
-        "pHolm": 1.4030989886182396e-7
+        "pHolm": 0.000471792652690946
       },
       "verdict": "first significantly better in every seed",
       "significantInSeeds": 5
@@ -234,7 +515,7 @@
           "p": 0.00001920594694877423,
           "rankBiserial": -0.22414402912328224,
           "meanDiff": -0.005127659625489289,
-          "pHolm": 0.00001920594694877423
+          "pHolm": 0.00003841189389754846
         },
         {
           "seed": 2,
@@ -246,7 +527,7 @@
           "p": 0.0000014759375141169732,
           "rankBiserial": -0.24459765930173466,
           "meanDiff": -0.006094612763989054,
-          "pHolm": 0.0000014759375141169732
+          "pHolm": 0.0000029518750282339464
         },
         {
           "seed": 3,
@@ -258,7 +539,7 @@
           "p": 0.0003784280893243453,
           "rankBiserial": -0.18377321603128055,
           "meanDiff": -0.00456680840368059,
-          "pHolm": 0.0003784280893243453
+          "pHolm": 0.0007568561786486905
         },
         {
           "seed": 4,
@@ -270,7 +551,7 @@
           "p": 0.00048246608017055154,
           "rankBiserial": -0.18555573779454376,
           "meanDiff": -0.003983498890514951,
-          "pHolm": 0.00048246608017055154
+          "pHolm": 0.0009649321603411031
         },
         {
           "seed": 5,
@@ -282,7 +563,7 @@
           "p": 0.00006493148212902551,
           "rankBiserial": -0.2083893156218048,
           "meanDiff": -0.004894959306724008,
-          "pHolm": 0.00006493148212902551
+          "pHolm": 0.00012986296425805102
         }
       ],
       "acrossSeeds": {
@@ -293,10 +574,810 @@
         "df": 4,
         "p": 0.00014400196644488836,
         "dz": -6.3370897000680735,
-        "pHolm": 0.0002880039328897767
+        "pHolm": 0.00043200589933466507
       },
       "verdict": "first significantly worse in every seed",
       "significantInSeeds": 5
+    },
+    "lightfm-vs-hybrid/cold": {
+      "label": "LightFM vs TF-IDF + Pearson hybrid (tuned)",
+      "first": "lightfm",
+      "second": "hybrid-tuned",
+      "segment": "cold",
+      "perSeed": [
+        {
+          "seed": 1,
+          "n": 41,
+          "zeros": 178,
+          "wPlus": 525,
+          "wMinus": 336,
+          "z": 1.3981270111932353,
+          "p": 0.16207492987631655,
+          "rankBiserial": 0.21951219512195122,
+          "meanDiff": 0.007471980074719802,
+          "pHolm": 0.6482997195052662
+        },
+        {
+          "seed": 2,
+          "n": 41,
+          "zeros": 169,
+          "wPlus": 672,
+          "wMinus": 189,
+          "z": 3.5845596776337203,
+          "p": 0.0003376473574086176,
+          "rankBiserial": 0.5609756097560976,
+          "meanDiff": 0.019913419913419907,
+          "pHolm": 0.0016882367870430881
+        },
+        {
+          "seed": 3,
+          "n": 41,
+          "zeros": 181,
+          "wPlus": 651,
+          "wMinus": 210,
+          "z": 3.272212153856508,
+          "p": 0.001067094699999185,
+          "rankBiserial": 0.5121951219512195,
+          "meanDiff": 0.017199017199017192,
+          "pHolm": 0.005335473499995924
+        },
+        {
+          "seed": 4,
+          "n": 42,
+          "zeros": 167,
+          "wPlus": 688,
+          "wMinus": 215,
+          "z": 3.3874967991677853,
+          "p": 0.0007053354020232776,
+          "rankBiserial": 0.5238095238095238,
+          "meanDiff": 0.01913875598086124,
+          "pHolm": 0.003526677010116388
+        },
+        {
+          "seed": 5,
+          "n": 38,
+          "zeros": 182,
+          "wPlus": 565.5,
+          "wMinus": 175.5,
+          "z": 3.236109375377776,
+          "p": 0.0012117094516326434,
+          "rankBiserial": 0.5263157894736842,
+          "meanDiff": 0.016528925619834708,
+          "pHolm": 0.006058547258163217
+        }
+      ],
+      "acrossSeeds": {
+        "n": 5,
+        "meanDiff": 0.016050419757570565,
+        "sd": 0.004989951456858296,
+        "t": 7.192420598802766,
+        "df": 4,
+        "p": 0.0019799626695946814,
+        "dz": 3.2165482763385453,
+        "pHolm": 0.009899813347973407
+      },
+      "verdict": "no consistent significant difference",
+      "significantInSeeds": 4
+    },
+    "lightfm-vs-content/cold": {
+      "label": "LightFM vs content-based",
+      "first": "lightfm",
+      "second": "content",
+      "segment": "cold",
+      "perSeed": [
+        {
+          "seed": 1,
+          "n": 41,
+          "zeros": 178,
+          "wPlus": 525,
+          "wMinus": 336,
+          "z": 1.3981270111932353,
+          "p": 0.16207492987631655,
+          "rankBiserial": 0.21951219512195122,
+          "meanDiff": 0.007471980074719802,
+          "pHolm": 0.6482997195052662
+        },
+        {
+          "seed": 2,
+          "n": 41,
+          "zeros": 169,
+          "wPlus": 672,
+          "wMinus": 189,
+          "z": 3.5845596776337203,
+          "p": 0.0003376473574086176,
+          "rankBiserial": 0.5609756097560976,
+          "meanDiff": 0.019913419913419907,
+          "pHolm": 0.0016882367870430881
+        },
+        {
+          "seed": 3,
+          "n": 41,
+          "zeros": 181,
+          "wPlus": 651,
+          "wMinus": 210,
+          "z": 3.272212153856508,
+          "p": 0.001067094699999185,
+          "rankBiserial": 0.5121951219512195,
+          "meanDiff": 0.017199017199017192,
+          "pHolm": 0.005335473499995924
+        },
+        {
+          "seed": 4,
+          "n": 42,
+          "zeros": 167,
+          "wPlus": 688,
+          "wMinus": 215,
+          "z": 3.3874967991677853,
+          "p": 0.0007053354020232776,
+          "rankBiserial": 0.5238095238095238,
+          "meanDiff": 0.01913875598086124,
+          "pHolm": 0.003526677010116388
+        },
+        {
+          "seed": 5,
+          "n": 38,
+          "zeros": 182,
+          "wPlus": 565.5,
+          "wMinus": 175.5,
+          "z": 3.236109375377776,
+          "p": 0.0012117094516326434,
+          "rankBiserial": 0.5263157894736842,
+          "meanDiff": 0.016528925619834708,
+          "pHolm": 0.006058547258163217
+        }
+      ],
+      "acrossSeeds": {
+        "n": 5,
+        "meanDiff": 0.016050419757570565,
+        "sd": 0.004989951456858296,
+        "t": 7.192420598802766,
+        "df": 4,
+        "p": 0.0019799626695946814,
+        "dz": 3.2165482763385453,
+        "pHolm": 0.009899813347973407
+      },
+      "verdict": "no consistent significant difference",
+      "significantInSeeds": 4
+    },
+    "lightfm-vs-collab/cold": {
+      "label": "LightFM vs collaborative",
+      "first": "lightfm",
+      "second": "collab",
+      "segment": "cold",
+      "perSeed": [
+        {
+          "seed": 1,
+          "n": 68,
+          "zeros": 151,
+          "wPlus": 2346,
+          "wMinus": 0,
+          "z": 8.242696242176823,
+          "p": 1.683726421684572e-16,
+          "rankBiserial": 1,
+          "meanDiff": 0.05645496056454957,
+          "pHolm": 1.0102358530107432e-15
+        },
+        {
+          "seed": 2,
+          "n": 75,
+          "zeros": 135,
+          "wPlus": 2850,
+          "wMinus": 0,
+          "z": 8.657215352217072,
+          "p": 4.834288440357603e-18,
+          "rankBiserial": 1,
+          "meanDiff": 0.0649350649350649,
+          "pHolm": 2.9005730642145615e-17
+        },
+        {
+          "seed": 3,
+          "n": 77,
+          "zeros": 145,
+          "wPlus": 3003,
+          "wMinus": 0,
+          "z": 8.772042321329055,
+          "p": 1.754544286718108e-18,
+          "rankBiserial": 1,
+          "meanDiff": 0.06306306306306303,
+          "pHolm": 1.0527265720308647e-17
+        },
+        {
+          "seed": 4,
+          "n": 71,
+          "zeros": 138,
+          "wPlus": 2556,
+          "wMinus": 0,
+          "z": 8.422853157459155,
+          "p": 3.6742486869334483e-17,
+          "rankBiserial": 1,
+          "meanDiff": 0.06176598521096125,
+          "pHolm": 2.2045492121600691e-16
+        },
+        {
+          "seed": 5,
+          "n": 77,
+          "zeros": 143,
+          "wPlus": 3003,
+          "wMinus": 0,
+          "z": 8.772042321329055,
+          "p": 1.754544286718108e-18,
+          "rankBiserial": 1,
+          "meanDiff": 0.0636363636363636,
+          "pHolm": 1.0527265720308647e-17
+        }
+      ],
+      "acrossSeeds": {
+        "n": 5,
+        "meanDiff": 0.06197108748200046,
+        "sd": 0.00328711274499421,
+        "t": 42.156011977491026,
+        "df": 4,
+        "p": 0.0000018927172029013797,
+        "dz": 18.852741688393053,
+        "pHolm": 0.000011356303217408278
+      },
+      "verdict": "first significantly better in every seed",
+      "significantInSeeds": 5
+    },
+    "lightfm-vs-mf/cold": {
+      "label": "LightFM vs LightFM without book metadata (ablation)",
+      "first": "lightfm",
+      "second": "lightfm-mf",
+      "segment": "cold",
+      "perSeed": [
+        {
+          "seed": 1,
+          "n": 20,
+          "zeros": 199,
+          "wPlus": 42,
+          "wMinus": 168,
+          "z": -2.6619856874997496,
+          "p": 0.007768118144584202,
+          "rankBiserial": -0.6,
+          "meanDiff": -0.009962640099626403,
+          "pHolm": 0.03884059072292101
+        },
+        {
+          "seed": 2,
+          "n": 18,
+          "zeros": 192,
+          "wPlus": 57,
+          "wMinus": 114,
+          "z": -1.3894027981209356,
+          "p": 0.16471029991316866,
+          "rankBiserial": -0.3333333333333333,
+          "meanDiff": -0.005194805194805196,
+          "pHolm": 0.49413089973950597
+        },
+        {
+          "seed": 3,
+          "n": 19,
+          "zeros": 203,
+          "wPlus": 70,
+          "wMinus": 120,
+          "z": -1.1241370959657526,
+          "p": 0.2609548701950303,
+          "rankBiserial": -0.2631578947368421,
+          "meanDiff": -0.004095004095004095,
+          "pHolm": 0.7828646105850908
+        },
+        {
+          "seed": 4,
+          "n": 16,
+          "zeros": 193,
+          "wPlus": 42.5,
+          "wMinus": 93.5,
+          "z": -1.4705882352941178,
+          "p": 0.14140250748661298,
+          "rankBiserial": -0.375,
+          "meanDiff": -0.005219660722053068,
+          "pHolm": 0.42420752245983895
+        },
+        {
+          "seed": 5,
+          "n": 13,
+          "zeros": 207,
+          "wPlus": 14,
+          "wMinus": 77,
+          "z": -2.4565294404260145,
+          "p": 0.01402863069426758,
+          "rankBiserial": -0.6923076923076923,
+          "meanDiff": -0.007438016528925622,
+          "pHolm": 0.04208589208280274
+        }
+      ],
+      "acrossSeeds": {
+        "n": 5,
+        "meanDiff": -0.006382025328082864,
+        "sd": 0.002341312068115697,
+        "t": -6.095147529480676,
+        "df": 4,
+        "p": 0.0036647062997148204,
+        "dz": -2.725832841761739,
+        "pHolm": 0.010994118899144461
+      },
+      "verdict": "no consistent significant difference",
+      "significantInSeeds": 2
+    },
+    "tuned-vs-content/cold": {
+      "label": "Hybrid (tuned 0.8/0.2) vs content-based",
+      "first": "hybrid-tuned",
+      "second": "content",
+      "segment": "cold",
+      "perSeed": [
+        {
+          "seed": 1,
+          "n": 0,
+          "zeros": 219,
+          "wPlus": 0,
+          "wMinus": 0,
+          "z": null,
+          "p": null,
+          "rankBiserial": null,
+          "meanDiff": 0,
+          "pHolm": 1
+        },
+        {
+          "seed": 2,
+          "n": 0,
+          "zeros": 210,
+          "wPlus": 0,
+          "wMinus": 0,
+          "z": null,
+          "p": null,
+          "rankBiserial": null,
+          "meanDiff": 0,
+          "pHolm": 1
+        },
+        {
+          "seed": 3,
+          "n": 0,
+          "zeros": 222,
+          "wPlus": 0,
+          "wMinus": 0,
+          "z": null,
+          "p": null,
+          "rankBiserial": null,
+          "meanDiff": 0,
+          "pHolm": 1
+        },
+        {
+          "seed": 4,
+          "n": 0,
+          "zeros": 209,
+          "wPlus": 0,
+          "wMinus": 0,
+          "z": null,
+          "p": null,
+          "rankBiserial": null,
+          "meanDiff": 0,
+          "pHolm": 1
+        },
+        {
+          "seed": 5,
+          "n": 0,
+          "zeros": 220,
+          "wPlus": 0,
+          "wMinus": 0,
+          "z": null,
+          "p": null,
+          "rankBiserial": null,
+          "meanDiff": 0,
+          "pHolm": 1
+        }
+      ],
+      "acrossSeeds": {
+        "n": 5,
+        "meanDiff": 0,
+        "sd": 0,
+        "t": null,
+        "df": 4,
+        "p": 1,
+        "dz": null,
+        "pHolm": 1
+      },
+      "verdict": "no consistent significant difference",
+      "significantInSeeds": 0
+    },
+    "initial-vs-content/cold": {
+      "label": "Hybrid (initial 0.35/0.65) vs content-based",
+      "first": "hybrid",
+      "second": "content",
+      "segment": "cold",
+      "perSeed": [
+        {
+          "seed": 1,
+          "n": 0,
+          "zeros": 219,
+          "wPlus": 0,
+          "wMinus": 0,
+          "z": null,
+          "p": null,
+          "rankBiserial": null,
+          "meanDiff": 0,
+          "pHolm": 1
+        },
+        {
+          "seed": 2,
+          "n": 0,
+          "zeros": 210,
+          "wPlus": 0,
+          "wMinus": 0,
+          "z": null,
+          "p": null,
+          "rankBiserial": null,
+          "meanDiff": 0,
+          "pHolm": 1
+        },
+        {
+          "seed": 3,
+          "n": 0,
+          "zeros": 222,
+          "wPlus": 0,
+          "wMinus": 0,
+          "z": null,
+          "p": null,
+          "rankBiserial": null,
+          "meanDiff": 0,
+          "pHolm": 1
+        },
+        {
+          "seed": 4,
+          "n": 0,
+          "zeros": 209,
+          "wPlus": 0,
+          "wMinus": 0,
+          "z": null,
+          "p": null,
+          "rankBiserial": null,
+          "meanDiff": 0,
+          "pHolm": 1
+        },
+        {
+          "seed": 5,
+          "n": 0,
+          "zeros": 220,
+          "wPlus": 0,
+          "wMinus": 0,
+          "z": null,
+          "p": null,
+          "rankBiserial": null,
+          "meanDiff": 0,
+          "pHolm": 1
+        }
+      ],
+      "acrossSeeds": {
+        "n": 5,
+        "meanDiff": 0,
+        "sd": 0,
+        "t": null,
+        "df": 4,
+        "p": 1,
+        "dz": null,
+        "pHolm": 1
+      },
+      "verdict": "no consistent significant difference",
+      "significantInSeeds": 0
+    },
+    "lightfm-vs-hybrid/warm": {
+      "label": "LightFM vs TF-IDF + Pearson hybrid (tuned)",
+      "first": "lightfm",
+      "second": "hybrid-tuned",
+      "segment": "warm",
+      "perSeed": [
+        {
+          "seed": 1,
+          "n": 913,
+          "zeros": 2405,
+          "wPlus": 276631,
+          "wMinus": 140610,
+          "z": 8.57445054670405,
+          "p": 9.956095311851132e-18,
+          "rankBiserial": 0.3260010401662349,
+          "meanDiff": 0.015108911582690966,
+          "pHolm": 3.982438124740453e-17
+        },
+        {
+          "seed": 2,
+          "n": 965,
+          "zeros": 2407,
+          "wPlus": 303805,
+          "wMinus": 162290,
+          "z": 8.212496693456316,
+          "p": 2.1663602664126693e-16,
+          "rankBiserial": 0.30361836106373163,
+          "meanDiff": 0.014080913329918975,
+          "pHolm": 8.665441065650677e-16
+        },
+        {
+          "seed": 3,
+          "n": 999,
+          "zeros": 2350,
+          "wPlus": 333786.5,
+          "wMinus": 165713.5,
+          "z": 9.264942161078174,
+          "p": 1.951830850790159e-20,
+          "rankBiserial": 0.33648248248248247,
+          "meanDiff": 0.016096248817605484,
+          "pHolm": 7.807323403160637e-20
+        },
+        {
+          "seed": 4,
+          "n": 936,
+          "zeros": 2404,
+          "wPlus": 283212.5,
+          "wMinus": 155303.5,
+          "z": 7.774762787671081,
+          "p": 7.558891725073053e-15,
+          "rankBiserial": 0.2916860502239371,
+          "meanDiff": 0.012738588756552819,
+          "pHolm": 3.023556690029221e-14
+        },
+        {
+          "seed": 5,
+          "n": 963,
+          "zeros": 2332,
+          "wPlus": 307741.5,
+          "wMinus": 156424.5,
+          "z": 8.811709196446985,
+          "p": 1.2325201558854363e-18,
+          "rankBiserial": 0.32599759568774966,
+          "meanDiff": 0.015662390957847536,
+          "pHolm": 4.930080623541745e-18
+        }
+      ],
+      "acrossSeeds": {
+        "n": 5,
+        "meanDiff": 0.014737410688923213,
+        "sd": 0.0013478056584346695,
+        "t": 24.450002792714677,
+        "df": 4,
+        "p": 0.000016603812763608528,
+        "dz": 10.934373658913943,
+        "pHolm": 0.00006641525105443411
+      },
+      "verdict": "first significantly better in every seed",
+      "significantInSeeds": 5
+    },
+    "lightfm-vs-content/warm": {
+      "label": "LightFM vs content-based",
+      "first": "lightfm",
+      "second": "content",
+      "segment": "warm",
+      "perSeed": [
+        {
+          "seed": 1,
+          "n": 912,
+          "zeros": 2406,
+          "wPlus": 293991.5,
+          "wMinus": 122336.5,
+          "z": 10.836426682974647,
+          "p": 2.3133102272952972e-27,
+          "rankBiserial": 0.41230712322976115,
+          "meanDiff": 0.018951973105786477,
+          "pHolm": 1.1566551136476486e-26
+        },
+        {
+          "seed": 2,
+          "n": 953,
+          "zeros": 2419,
+          "wPlus": 312497.5,
+          "wMinus": 142083.5,
+          "z": 10.07915986762106,
+          "p": 6.830766158680684e-24,
+          "rankBiserial": 0.3748814842679302,
+          "meanDiff": 0.018158983516425403,
+          "pHolm": 3.415383079340342e-23
+        },
+        {
+          "seed": 3,
+          "n": 985,
+          "zeros": 2364,
+          "wPlus": 350917,
+          "wMinus": 134688,
+          "z": 12.180169299637406,
+          "p": 3.964580406047381e-34,
+          "rankBiserial": 0.44527754038776374,
+          "meanDiff": 0.021378354811073946,
+          "pHolm": 1.9822902030236908e-33
+        },
+        {
+          "seed": 4,
+          "n": 927,
+          "zeros": 2413,
+          "wPlus": 300892.5,
+          "wMinus": 129235.5,
+          "z": 10.590589659092984,
+          "p": 3.2950959192399793e-26,
+          "rankBiserial": 0.3990835286240375,
+          "meanDiff": 0.018496044873290342,
+          "pHolm": 1.6475479596199896e-25
+        },
+        {
+          "seed": 5,
+          "n": 949,
+          "zeros": 2346,
+          "wPlus": 322564,
+          "wMinus": 128211,
+          "z": 11.57149651821368,
+          "p": 5.7471385586030305e-31,
+          "rankBiserial": 0.43115301425323055,
+          "meanDiff": 0.02119852149397804,
+          "pHolm": 2.873569279301515e-30
+        }
+      ],
+      "acrossSeeds": {
+        "n": 5,
+        "meanDiff": 0.01963677556011097,
+        "sd": 0.0015351090250384587,
+        "t": 28.603287646110083,
+        "df": 4,
+        "p": 0.00000889112791358593,
+        "dz": 12.791779111336417,
+        "pHolm": 0.00004445563956792964
+      },
+      "verdict": "first significantly better in every seed",
+      "significantInSeeds": 5
+    },
+    "lightfm-vs-collab/warm": {
+      "label": "LightFM vs collaborative",
+      "first": "lightfm",
+      "second": "collab",
+      "segment": "warm",
+      "perSeed": [
+        {
+          "seed": 1,
+          "n": 1189,
+          "zeros": 2129,
+          "wPlus": 663256.5,
+          "wMinus": 44198.5,
+          "z": 26.342235778874496,
+          "p": 6.299217628120442e-153,
+          "rankBiserial": 0.8750492964216805,
+          "meanDiff": 0.056701163395930315,
+          "pHolm": 3.779530576872265e-152
+        },
+        {
+          "seed": 2,
+          "n": 1169,
+          "zeros": 2203,
+          "wPlus": 642526.5,
+          "wMinus": 41338.5,
+          "z": 26.249512511591927,
+          "p": 7.23981565288415e-152,
+          "rankBiserial": 0.8791033317979425,
+          "meanDiff": 0.05686112595914824,
+          "pHolm": 4.3438893917304895e-151
+        },
+        {
+          "seed": 3,
+          "n": 1236,
+          "zeros": 2113,
+          "wPlus": 720971,
+          "wMinus": 43495,
+          "z": 27.245382619092656,
+          "p": 1.884975976151084e-163,
+          "rankBiserial": 0.8862081505259881,
+          "meanDiff": 0.06008941628924819,
+          "pHolm": 1.1309855856906504e-162
+        },
+        {
+          "seed": 4,
+          "n": 1182,
+          "zeros": 2158,
+          "wPlus": 657048.5,
+          "wMinus": 42104.5,
+          "z": 26.424755853929796,
+          "p": 7.118689732120785e-154,
+          "rankBiserial": 0.8795556909574871,
+          "meanDiff": 0.05698975675023633,
+          "pHolm": 4.271213839272471e-153
+        },
+        {
+          "seed": 5,
+          "n": 1209,
+          "zeros": 2086,
+          "wPlus": 690005.5,
+          "wMinus": 41439.5,
+          "z": 26.921677490165248,
+          "p": 1.224548453023732e-159,
+          "rankBiserial": 0.8866914122046087,
+          "meanDiff": 0.059285127232552484,
+          "pHolm": 7.347290718142393e-159
+        }
+      ],
+      "acrossSeeds": {
+        "n": 5,
+        "meanDiff": 0.05798531792542315,
+        "sd": 0.00158277735687496,
+        "t": 81.91873102998046,
+        "df": 4,
+        "p": 1.331027604723634e-7,
+        "dz": 36.63517024271154,
+        "pHolm": 7.986165628341805e-7
+      },
+      "verdict": "first significantly better in every seed",
+      "significantInSeeds": 5
+    },
+    "lightfm-vs-mf/warm": {
+      "label": "LightFM vs LightFM without book metadata (ablation)",
+      "first": "lightfm",
+      "second": "lightfm-mf",
+      "segment": "warm",
+      "perSeed": [
+        {
+          "seed": 1,
+          "n": 530,
+          "zeros": 2788,
+          "wPlus": 64746.5,
+          "wMinus": 75968.5,
+          "z": -1.599502821574547,
+          "p": 0.10970892216706807,
+          "rankBiserial": -0.07974984898553815,
+          "meanDiff": -0.0012672585483988533,
+          "pHolm": 0.10970892216706807
+        },
+        {
+          "seed": 2,
+          "n": 488,
+          "zeros": 2884,
+          "wPlus": 53351,
+          "wMinus": 65965,
+          "z": -2.032776110579371,
+          "p": 0.042075147742421416,
+          "rankBiserial": -0.10571926648563479,
+          "meanDiff": -0.0020459406501901786,
+          "pHolm": 0.042075147742421416
+        },
+        {
+          "seed": 3,
+          "n": 527,
+          "zeros": 2822,
+          "wPlus": 64795.5,
+          "wMinus": 74332.5,
+          "z": -1.3702763233295594,
+          "p": 0.17060066104750116,
+          "rankBiserial": -0.06854838709677419,
+          "meanDiff": -0.0013774421060177985,
+          "pHolm": 0.17060066104750116
+        },
+        {
+          "seed": 4,
+          "n": 491,
+          "zeros": 2849,
+          "wPlus": 54870,
+          "wMinus": 65916,
+          "z": -1.7652946794412454,
+          "p": 0.07751425326003786,
+          "rankBiserial": -0.09145099597635488,
+          "meanDiff": -0.0022695935918021154,
+          "pHolm": 0.07751425326003786
+        },
+        {
+          "seed": 5,
+          "n": 509,
+          "zeros": 2786,
+          "wPlus": 65114.5,
+          "wMinus": 64680.5,
+          "z": 0.06551814163628211,
+          "p": 0.9477614624318651,
+          "rankBiserial": 0.003343734350321661,
+          "meanDiff": -0.00008669630824410759,
+          "pHolm": 0.9477614624318651
+        }
+      ],
+      "acrossSeeds": {
+        "n": 5,
+        "meanDiff": -0.0014093862409305935,
+        "sd": 0.0008537985080232866,
+        "t": -3.6911325232577585,
+        "df": 4,
+        "p": 0.020997875060807535,
+        "dz": -1.6507246471929342,
+        "pHolm": 0.020997875060807535
+      },
+      "verdict": "no consistent significant difference",
+      "significantInSeeds": 1
     },
     "tuned-vs-content/warm": {
       "label": "Hybrid (tuned 0.8/0.2) vs content-based",
@@ -314,7 +1395,7 @@
           "p": 3.332940193861334e-7,
           "rankBiserial": 0.39373005292287805,
           "meanDiff": 0.003843061523095558,
-          "pHolm": 6.665880387722668e-7
+          "pHolm": 9.998820581584003e-7
         },
         {
           "seed": 2,
@@ -326,7 +1407,7 @@
           "p": 6.669761676572825e-9,
           "rankBiserial": 0.45031133250311334,
           "meanDiff": 0.004078070186506438,
-          "pHolm": 1.333952335314565e-8
+          "pHolm": 2.0009285029718474e-8
         },
         {
           "seed": 3,
@@ -338,7 +1419,7 @@
           "p": 5.871841422448793e-13,
           "rankBiserial": 0.5260396424407306,
           "meanDiff": 0.005282105993468469,
-          "pHolm": 1.1743682844897587e-12
+          "pHolm": 1.761552426734638e-12
         },
         {
           "seed": 4,
@@ -350,7 +1431,7 @@
           "p": 3.428256901254016e-13,
           "rankBiserial": 0.5343952215032355,
           "meanDiff": 0.0057574561167375495,
-          "pHolm": 6.856513802508032e-13
+          "pHolm": 1.0284770703762048e-12
         },
         {
           "seed": 5,
@@ -362,7 +1443,7 @@
           "p": 6.198669070596245e-12,
           "rankBiserial": 0.5091389184184356,
           "meanDiff": 0.005536130536130529,
-          "pHolm": 1.239733814119249e-11
+          "pHolm": 1.8596007211788734e-11
         }
       ],
       "acrossSeeds": {
@@ -373,87 +1454,7 @@
         "df": 4,
         "p": 0.0002365330221167751,
         "dz": 5.584628711756149,
-        "pHolm": 0.0002833231349579094
-      },
-      "verdict": "first significantly better in every seed",
-      "significantInSeeds": 5
-    },
-    "tuned-vs-collab/warm": {
-      "label": "Hybrid (tuned 0.8/0.2) vs collaborative",
-      "first": "hybrid-tuned",
-      "second": "collab",
-      "segment": "warm",
-      "perSeed": [
-        {
-          "seed": 1,
-          "n": 929,
-          "zeros": 2389,
-          "wPlus": 400762.5,
-          "wMinus": 31222.5,
-          "z": 22.757533960025803,
-          "p": 1.2085428797763341e-114,
-          "rankBiserial": 0.8554463696656134,
-          "meanDiff": 0.041592251813239264,
-          "pHolm": 3.625628639329003e-114
-        },
-        {
-          "seed": 2,
-          "n": 963,
-          "zeros": 2409,
-          "wPlus": 429270.5,
-          "wMinus": 34895.5,
-          "z": 22.991613343708636,
-          "p": 5.6548301171666154e-117,
-          "rankBiserial": 0.8496421538846016,
-          "meanDiff": 0.042780212629229084,
-          "pHolm": 1.6964490351499846e-116
-        },
-        {
-          "seed": 3,
-          "n": 952,
-          "zeros": 2397,
-          "wPlus": 429931,
-          "wMinus": 23697,
-          "z": 24.112840543022926,
-          "p": 1.8332749464686063e-128,
-          "rankBiserial": 0.89552232225524,
-          "meanDiff": 0.04399316747164257,
-          "pHolm": 5.499824839405819e-128
-        },
-        {
-          "seed": 4,
-          "n": 965,
-          "zeros": 2375,
-          "wPlus": 434321.5,
-          "wMinus": 31773.5,
-          "z": 23.412564010394384,
-          "p": 3.183048067814149e-121,
-          "rankBiserial": 0.8636608416739077,
-          "meanDiff": 0.04425116799368333,
-          "pHolm": 9.549144203442447e-121
-        },
-        {
-          "seed": 5,
-          "n": 914,
-          "zeros": 2381,
-          "wPlus": 394604,
-          "wMinus": 23551,
-          "z": 23.410060496686537,
-          "p": 3.375543472054029e-121,
-          "rankBiserial": 0.8873575587999665,
-          "meanDiff": 0.0436227362747049,
-          "pHolm": 1.0126630416162088e-120
-        }
-      ],
-      "acrossSeeds": {
-        "n": 5,
-        "meanDiff": 0.04324790723649995,
-        "sd": 0.0010796266599053274,
-        "t": 89.57287186099967,
-        "df": 4,
-        "p": 9.312890161206278e-8,
-        "dz": 40.05820608421467,
-        "pHolm": 2.7938670483618836e-7
+        "pHolm": 0.0004730660442335502
       },
       "verdict": "first significantly better in every seed",
       "significantInSeeds": 5
@@ -474,7 +1475,7 @@
           "p": 0.00001920594694877423,
           "rankBiserial": -0.22414402912328224,
           "meanDiff": -0.005466103705652687,
-          "pHolm": 0.00001920594694877423
+          "pHolm": 0.00003841189389754846
         },
         {
           "seed": 2,
@@ -486,7 +1487,7 @@
           "p": 0.0000014759375141169732,
           "rankBiserial": -0.24459765930173466,
           "meanDiff": -0.0064741704984011845,
-          "pHolm": 0.0000014759375141169732
+          "pHolm": 0.0000029518750282339464
         },
         {
           "seed": 3,
@@ -498,7 +1499,7 @@
           "p": 0.0003784280893243453,
           "rankBiserial": -0.18377321603128055,
           "meanDiff": -0.004869535028230333,
-          "pHolm": 0.0003784280893243453
+          "pHolm": 0.0007568561786486905
         },
         {
           "seed": 4,
@@ -510,7 +1511,7 @@
           "p": 0.00048246608017055154,
           "rankBiserial": -0.18555573779454376,
           "meanDiff": -0.004232765737256754,
-          "pHolm": 0.00048246608017055154
+          "pHolm": 0.0009649321603411031
         },
         {
           "seed": 5,
@@ -522,7 +1523,7 @@
           "p": 0.00006493148212902551,
           "rankBiserial": -0.2083893156218048,
           "meanDiff": -0.00522178511779511,
-          "pHolm": 0.00006493148212902551
+          "pHolm": 0.00012986296425805102
         }
       ],
       "acrossSeeds": {
@@ -533,7 +1534,7 @@
         "df": 4,
         "p": 0.0001416615674789547,
         "dz": -6.363532825482161,
-        "pHolm": 0.0002833231349579094
+        "pHolm": 0.0004249847024368641
       },
       "verdict": "first significantly worse in every seed",
       "significantInSeeds": 5

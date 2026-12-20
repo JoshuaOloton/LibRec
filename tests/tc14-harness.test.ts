@@ -52,9 +52,9 @@ describe("TC14 evaluation harness", () => {
     const builtFrom: EvalInteraction[][] = [];
     const spied: EvalConfig[] = threeConfigs().map((c) => ({
       ...c,
-      build: (train) => {
+      build: (train, seed) => {
         builtFrom.push(train);
-        return c.build(train);
+        return c.build(train, seed);
       },
     }));
     const result = evaluateSeed(interactions, 2, spied, { n: 10 });

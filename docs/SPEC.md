@@ -12,6 +12,12 @@ CBF-only and CF-only baselines on the same data under the same protocol.
 - **H1:** the hybrid gives a significant improvement.
 - The test quantity is (hybrid metric) − (better baseline metric).
 
+> **Revised 2026-12-20 (supervisor feedback, DECISIONS.md):** the machine-learning algorithm is now **LightFM**, a hybrid
+> latent-factor matrix-factorisation model trained with the WARP loss. H0/H1 now concern LightFM: *H0: LightFM gives no
+> significant improvement over the baselines; H1: it does.* The baselines are content-based (TF-IDF + cosine),
+> collaborative (Pearson) and the TF-IDF + Pearson hybrid, all on the same partitions and metrics. FR4–FR8 remain
+> implemented as those baselines.
+
 ## 2. Actors and use cases
 
 - **Patron:** register, log in, browse and search the catalogue, view personalised recommendations, borrow or rate a

@@ -15,8 +15,8 @@ export interface EvalConfig {
   label: string;
   /** True for sanity references that are not part of the hypothesis. */
   baseline: boolean;
-  /** Build the recommender from training interactions only. */
-  build(train: EvalInteraction[]): Recommender;
+  /** Build the recommender from training interactions only. `seed` is the partition's seed (LightFM trains with it). */
+  build(train: EvalInteraction[], seed: number): Recommender;
 }
 
 export interface EvalOptions {
@@ -155,7 +155,7 @@ export function evaluatePartition(
   type Rows = Record<Segment, ReturnType<typeof empty>>;
   const built = configs.map((config) => ({
     config,
-    recommender: config.build(train),
+    recommender: config.build(train, seed),
     rows: { all: empty(), cold: empty(), warm: empty() } as Rows,
   }));
 
