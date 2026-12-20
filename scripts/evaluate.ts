@@ -7,6 +7,11 @@
  * `hybrid` uses the initial weights (0.35 / 0.65). `hybrid-tuned` first runs a weight sweep on a validation split
  * carved from each seed's TRAINING data (never the test set), picks the best contentWeight by mean validation F1, and
  * then evaluates it once on the test partitions. Pass `--content-weight 0.4` to skip the sweep and fix the weight.
+ *
+ * `lightfm` (the proposed model) and `lightfm-mf` (its ablation without book metadata) are tuned the same way: a grid
+ * over item feature set, components and epochs on the validation split, then one run per seed on the test partition.
+ * Pass `--lightfm-settings results/lightfm-sweep-validation.json` to reuse an earlier sweep's choice. Needs the Python
+ * trainer (scripts/ml/README.md).
  */
 import { parse } from "csv-parse/sync";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -19,9 +24,12 @@ import {
   evaluateSeed,
   RELEVANCE_THRESHOLD,
   SEGMENTS,
+  type EvalConfig,
   type SeedResult,
 } from "@/lib/evaluation/runner";
-import { createEvalConfigs } from "@/lib/evaluation/configs";
+import { createEvalConfigs, type LightFMSetting } from "@/lib/evaluation/configs";
+import { DEFAULT_HYPERPARAMETERS, DEFAULT_LIGHTFM_FEATURES, type ItemFeatureSet } from "@/lib/recommender/lightfm";
+import { trainLightFM } from "./ml/lightfm-train";
 import { assertDatasetOnly, loadAcademicIds } from "@/lib/evaluation/dataset-guard";
 import { DEFAULT_CONTENT_OPTIONS } from "@/lib/recommender/content";
 import { DEFAULT_COLLABORATIVE_OPTIONS } from "@/lib/recommender/collaborative";
@@ -58,6 +66,15 @@ function csvCell(x: unknown): string {
   return typeof x === "number" && Number.isNaN(x) ? "" : String(x);
 }
 
+const LIGHTFM_LABELS: Record<string, string> = {
+  lightfm: "LightFM hybrid, WARP loss",
+  "lightfm-mf": "LightFM without book metadata (pure MF on the item side), WARP loss",
+};
+
+function describeSetting(s: LightFMSetting): string {
+  return `${s.itemFeatures} book features, ${s.hyper.components} components, ${s.epochs} epochs`;
+}
+
 function readCsv(file: string): Record<string, string>[] {
   return parse(readFileSync(path.join(ROOT, "data/processed", file)), { columns: true, skip_empty_lines: true });
 }
@@ -67,7 +84,12 @@ function main() {
   const seeds = arg("seeds", "1,2,3,4,5").split(",").map(Number);
   const n = Number(arg("n", "10"));
 
-  const books = readCsv("books_clean.csv").map((b) => ({ id: Number(b.book_id), contentText: b.content_text }));
+  const books = readCsv("books_clean.csv").map((b) => ({
+    id: Number(b.book_id),
+    contentText: b.content_text,
+    genres: b.genres.split("|").filter(Boolean),
+    author: b.author,
+  }));
   const interactions: EvalInteraction[] = readCsv("interactions_clean.csv").map((r) => ({
     userId: Number(r.user_id),
     bookId: Number(r.book_id),
@@ -79,7 +101,7 @@ function main() {
   assertDatasetOnly(books.map((b) => b.id), interactions.map((i) => i.bookId), loadAcademicIds(ROOT));
 
   // The configurations live in lib/evaluation/configs.ts, shared with scripts/significance.ts.
-  const { model, available, hybridConfig } = createEvalConfigs(books);
+  const { model, available, hybridConfig, lightfmConfig, trainLightFMModels } = createEvalConfigs(books, trainLightFM);
   const f = (a: { mean: number; std: number }, d = 4) => `${a.mean.toFixed(d)} ± ${a.std.toFixed(d)}`;
   const pct = (x: number) => (Number.isNaN(x) ? "n/a" : `${(x * 100).toFixed(1)}%`);
 
@@ -149,6 +171,111 @@ function main() {
     );
   }
 
+  // LightFM tuning (DECISIONS 2026-12-20): same validation protocol as the weight sweep. One training run per
+  // (components, item feature set) yields every checkpoint epoch. `lightfm` is chosen among the hybrid feature sets,
+  // `lightfm-mf` (identity book features only, the ablation) among its own grid points.
+  let lightfmTuned: Record<string, LightFMSetting> | null = null;
+  if (configNames.some((c) => c.startsWith("lightfm"))) {
+    const settingsFile = arg("lightfm-settings", "");
+    if (settingsFile !== "") {
+      lightfmTuned = JSON.parse(readFileSync(path.resolve(ROOT, settingsFile), "utf8")).chosen;
+      console.log(`LightFM settings read from ${settingsFile}\n`);
+    } else {
+      lightfmTuned = runLightFMSweep();
+    }
+    for (const [name, s] of Object.entries(lightfmTuned!)) {
+      available[name] = lightfmConfig(name, `${LIGHTFM_LABELS[name]} (${describeSetting(s)}; chosen on validation)`, s);
+    }
+  }
+
+  function runLightFMSweep(): Record<string, LightFMSetting> {
+    const componentsGrid = arg("lightfm-components", "32,64").split(",").map(Number);
+    const epochGrid = arg("lightfm-epochs", "25,50,100,150,200,300").split(",").map(Number);
+    const featureGrid: ItemFeatureSet[] = ["metadata", "metadata+terms", "identity"];
+    const points: { name: string; setting: LightFMSetting }[] = [];
+    for (const itemFeatures of featureGrid) {
+      for (const components of componentsGrid) {
+        for (const epochs of epochGrid) {
+          points.push({
+            name: `${itemFeatures}/k${components}/e${epochs}`,
+            setting: { itemFeatures, hyper: { ...DEFAULT_HYPERPARAMETERS, components }, epochs },
+          });
+        }
+      }
+    }
+    const started = Date.now();
+    const perSeed: SeedResult[] = seeds.map((seed) => {
+      const { train } = splitInteractions(interactions, seed); // the test rows are never looked at here
+      const inner = splitInteractions(train, VALIDATION_SEED_OFFSET + seed);
+      const sweepConfigs: EvalConfig[] = [];
+      for (const itemFeatures of featureGrid) {
+        for (const components of componentsGrid) {
+          const models = trainLightFMModels(inner.train, seed, { itemFeatures, hyper: { ...DEFAULT_HYPERPARAMETERS, components } }, epochGrid);
+          for (const [epochs, rec] of models) {
+            sweepConfigs.push({ name: `${itemFeatures}/k${components}/e${epochs}`, label: "", baseline: false, build: () => rec });
+          }
+        }
+      }
+      const r = evaluatePartition(inner.train, inner.test, seed, sweepConfigs, { n });
+      console.log(`LightFM sweep seed ${seed}: ${points.length} settings, ${r.testUsers} validation patrons (${((Date.now() - started) / 1000).toFixed(1)}s)`);
+      return r;
+    });
+
+    const rows = points.map((p) => ({ ...p, summary: aggregate(perSeed, p.name) }));
+    const best = (family: (s: LightFMSetting) => boolean) => {
+      let b: (typeof rows)[number] | null = null;
+      // Strictly greater: ties keep the earlier point (fewer components, then fewer epochs).
+      for (const row of rows) if (family(row.setting) && (!b || row.summary.segments.all.f1.mean > b.summary.segments.all.f1.mean)) b = row;
+      return b!;
+    };
+    const chosen = {
+      lightfm: best((s) => s.itemFeatures !== "identity").setting,
+      "lightfm-mf": best((s) => s.itemFeatures === "identity").setting,
+    };
+
+    console.log(`\nLightFM sweep on the validation split (seeds ${seeds.join(",")}; N = ${n}; F1 over all evaluated patrons)`);
+    console.log("setting                       P@N     R@N     F1@N (all)         F1@N cold          F1@N warm");
+    for (const row of rows) {
+      const a = row.summary.segments;
+      const mark = Object.entries(chosen).filter(([, s]) => s === row.setting).map(([k]) => `   <= ${k}`).join("");
+      console.log(`${row.name.padEnd(28)}  ${a.all.precision.mean.toFixed(4)}  ${a.all.recall.mean.toFixed(4)}  ${f(a.all.f1).padEnd(17)}  ${f(a.cold.f1).padEnd(17)}  ${f(a.warm.f1)}${mark}`);
+    }
+
+    const sweepBase = path.resolve(ROOT, arg("lightfm-sweep-out", "results/lightfm-sweep-validation"));
+    mkdirSync(path.dirname(sweepBase), { recursive: true });
+    writeFileSync(
+      `${sweepBase}.json`,
+      JSON.stringify(
+        {
+          generatedAt: new Date().toISOString(),
+          protocol: `Validation split carved from each seed's training rows with splitInteractions (seed ${VALIDATION_SEED_OFFSET} + seed). Each setting is trained on the validation-train rows with the partition's seed and scored on the validation rows. Chosen by highest mean validation F1@${n} over all evaluated patrons, averaged over seeds; ties keep fewer components, then fewer epochs. "lightfm" is chosen among the hybrid item feature sets (metadata, metadata+terms), "lightfm-mf" among identity-only. The test rows are not used.`,
+          n,
+          seeds,
+          validationSeeds: seeds.map((s) => VALIDATION_SEED_OFFSET + s),
+          fixed: { ...DEFAULT_HYPERPARAMETERS, components: undefined, loss: "warp", userFeatures: DEFAULT_LIGHTFM_FEATURES.userFeatures, termsPerBook: DEFAULT_LIGHTFM_FEATURES.termsPerBook, positiveMinRating: DEFAULT_LIGHTFM_FEATURES.positiveMinRating },
+          grid: { itemFeatures: featureGrid, components: componentsGrid, epochs: epochGrid },
+          chosen,
+          summary: Object.fromEntries(rows.map((r) => [r.name, { setting: r.setting, ...r.summary }])),
+          perSeed,
+        },
+        null,
+        2,
+      ) + "\n",
+    );
+    const lines = [["itemFeatures", "components", "epochs", "segment", "metric", "mean", "std", ...seeds.map((s) => `seed_${s}`)].join(",")];
+    for (const row of rows) {
+      for (const seg of SEGMENTS) {
+        for (const metric of ["users", "precision", "recall", "f1"] as const) {
+          const a = row.summary.segments[seg][metric];
+          lines.push([row.setting.itemFeatures, row.setting.hyper.components, row.setting.epochs, seg, metric, a.mean, a.std, ...a.perSeed].map(csvCell).join(","));
+        }
+      }
+    }
+    writeFileSync(`${sweepBase}.csv`, lines.join("\n") + "\n");
+    console.log(`Wrote ${path.relative(ROOT, sweepBase)}.json and .csv\n`);
+    return chosen;
+  }
+
   const configs = configNames.map((name) => {
     if (!available[name]) throw new Error(`Unknown or not yet implemented config "${name}". Available: ${Object.keys(available)}`);
     return available[name];
@@ -197,6 +324,15 @@ function main() {
       contentWeight: tuned.contentWeight,
       collabWeight: Math.round((1 - tuned.contentWeight) * 1000) / 1000,
       source: tuned.source,
+    },
+    lightfm: lightfmTuned && {
+      loss: "warp",
+      library: "LightFM 1.17 (Kula, 2015), single-threaded, seeded with the partition's seed",
+      userFeatures: DEFAULT_LIGHTFM_FEATURES.userFeatures,
+      positiveMinRating: DEFAULT_LIGHTFM_FEATURES.positiveMinRating,
+      termsPerBook: DEFAULT_LIGHTFM_FEATURES.termsPerBook,
+      positives: `liked (patron, book) pairs in training: rated >= ${DEFAULT_LIGHTFM_FEATURES.positiveMinRating}, or borrowed without a rating`,
+      chosen: lightfmTuned,
     },
     coverageDefinition: "share of evaluated patrons receiving 0, 1..N-1 or N recommendations; no backfilling",
     supplementary:

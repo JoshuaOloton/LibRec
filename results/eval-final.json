@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-13T16:58:24.744Z",
+  "generatedAt": "2026-12-20T13:44:36.942Z",
   "n": 10,
   "seeds": [
     1,
@@ -38,6 +38,38 @@
     "collabWeight": 0.2,
     "source": "sweep"
   },
+  "lightfm": {
+    "loss": "warp",
+    "library": "LightFM 1.17 (Kula, 2015), single-threaded, seeded with the partition's seed",
+    "userFeatures": "history",
+    "positiveMinRating": 4,
+    "termsPerBook": 10,
+    "positives": "liked (patron, book) pairs in training: rated >= 4, or borrowed without a rating",
+    "chosen": {
+      "lightfm": {
+        "itemFeatures": "metadata+terms",
+        "hyper": {
+          "components": 32,
+          "learningRate": 0.05,
+          "itemAlpha": 0.000001,
+          "userAlpha": 0.000001,
+          "maxSampled": 10
+        },
+        "epochs": 200
+      },
+      "lightfm-mf": {
+        "itemFeatures": "identity",
+        "hyper": {
+          "components": 32,
+          "learningRate": 0.05,
+          "itemAlpha": 0.000001,
+          "userAlpha": 0.000001,
+          "maxSampled": 10
+        },
+        "epochs": 100
+      }
+    }
+  },
   "coverageDefinition": "share of evaluated patrons receiving 0, 1..N-1 or N recommendations; no backfilling",
   "supplementary": "*Covered metrics average P/R/F1 over only the patrons who received at least one recommendation; they are reported apart from the headline numbers. contentShare/collabShare: share of recommended items attributed to each component (hybrid only).",
   "dataset": {
@@ -51,6 +83,16 @@
     "tfidfVocabulary": 5163
   },
   "configs": [
+    {
+      "name": "lightfm",
+      "label": "LightFM hybrid, WARP loss (metadata+terms book features, 32 components, 200 epochs; chosen on validation)",
+      "baseline": false
+    },
+    {
+      "name": "lightfm-mf",
+      "label": "LightFM without book metadata (pure MF on the item side), WARP loss (identity book features, 32 components, 100 epochs; chosen on validation)",
+      "baseline": false
+    },
     {
       "name": "content",
       "label": "Content-based (TF-IDF + cosine)",
@@ -85,6 +127,100 @@
       "testUsers": 4849,
       "skippedUsers": 1312,
       "configs": {
+        "lightfm": {
+          "all": {
+            "users": 3537,
+            "precision": 0.04195646027707015,
+            "recall": 0.24561573569207176,
+            "f1": 0.0678970499805709,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 3537,
+            "precisionCovered": 0.04195646027707015,
+            "recallCovered": 0.24561573569207176,
+            "f1Covered": 0.0678970499805709,
+            "contentShare": null,
+            "collabShare": null
+          },
+          "cold": {
+            "users": 219,
+            "precision": 0.031050228310502245,
+            "recall": 0.3105022831050228,
+            "f1": 0.05645496056454957,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 219,
+            "precisionCovered": 0.031050228310502245,
+            "recallCovered": 0.3105022831050228,
+            "f1Covered": 0.05645496056454957,
+            "contentShare": null,
+            "collabShare": null
+          },
+          "warm": {
+            "users": 3318,
+            "precision": 0.042676311030740675,
+            "recall": 0.24133298889175936,
+            "f1": 0.06865226926390677,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 3318,
+            "precisionCovered": 0.042676311030740675,
+            "recallCovered": 0.24133298889175936,
+            "f1Covered": 0.06865226926390677,
+            "contentShare": null,
+            "collabShare": null
+          }
+        },
+        "lightfm-mf": {
+          "all": {
+            "users": 3537,
+            "precision": 0.04294599943454813,
+            "recall": 0.2547921967769298,
+            "f1": 0.06970269941382098,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 3537,
+            "precisionCovered": 0.04294599943454813,
+            "recallCovered": 0.2547921967769298,
+            "f1Covered": 0.06970269941382098,
+            "contentShare": null,
+            "collabShare": null
+          },
+          "cold": {
+            "users": 219,
+            "precision": 0.036529680365296746,
+            "recall": 0.365296803652968,
+            "f1": 0.06641760066417596,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 219,
+            "precisionCovered": 0.036529680365296746,
+            "recallCovered": 0.365296803652968,
+            "f1Covered": 0.06641760066417596,
+            "contentShare": null,
+            "collabShare": null
+          },
+          "warm": {
+            "users": 3318,
+            "precision": 0.04336949969861277,
+            "recall": 0.24749849306811353,
+            "f1": 0.06991952781230559,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 3318,
+            "precisionCovered": 0.04336949969861277,
+            "recallCovered": 0.24749849306811353,
+            "f1Covered": 0.06991952781230559,
+            "contentShare": null,
+            "collabShare": null
+          }
+        },
         "content": {
           "all": {
             "users": 3537,
@@ -329,6 +465,100 @@
       "testUsers": 4849,
       "skippedUsers": 1267,
       "configs": {
+        "lightfm": {
+          "all": {
+            "users": 3582,
+            "precision": 0.04279731993299747,
+            "recall": 0.24875701257610844,
+            "f1": 0.06917875959776702,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 3582,
+            "precisionCovered": 0.04279731993299747,
+            "recallCovered": 0.24875701257610844,
+            "f1Covered": 0.06917875959776702,
+            "contentShare": null,
+            "collabShare": null
+          },
+          "cold": {
+            "users": 210,
+            "precision": 0.035714285714285664,
+            "recall": 0.35714285714285715,
+            "f1": 0.0649350649350649,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 210,
+            "precisionCovered": 0.035714285714285664,
+            "recallCovered": 0.35714285714285715,
+            "f1Covered": 0.0649350649350649,
+            "contentShare": null,
+            "collabShare": null
+          },
+          "warm": {
+            "users": 3372,
+            "precision": 0.04323843416370032,
+            "recall": 0.24200700446252074,
+            "f1": 0.06944304663192098,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 3372,
+            "precisionCovered": 0.04323843416370032,
+            "recallCovered": 0.24200700446252074,
+            "f1Covered": 0.06944304663192098,
+            "contentShare": null,
+            "collabShare": null
+          }
+        },
+        "lightfm-mf": {
+          "all": {
+            "users": 3582,
+            "precision": 0.04408151870463334,
+            "recall": 0.258712876552073,
+            "f1": 0.07140930704705521,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 3582,
+            "precisionCovered": 0.04408151870463334,
+            "recallCovered": 0.258712876552073,
+            "f1Covered": 0.07140930704705521,
+            "contentShare": null,
+            "collabShare": null
+          },
+          "cold": {
+            "users": 210,
+            "precision": 0.038571428571428513,
+            "recall": 0.38571428571428573,
+            "f1": 0.07012987012987008,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 210,
+            "precisionCovered": 0.038571428571428513,
+            "recallCovered": 0.38571428571428573,
+            "f1Covered": 0.07012987012987008,
+            "contentShare": null,
+            "collabShare": null
+          },
+          "warm": {
+            "users": 3372,
+            "precision": 0.04442467378410353,
+            "recall": 0.25080353612382106,
+            "f1": 0.07148898728211114,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 3372,
+            "precisionCovered": 0.04442467378410353,
+            "recallCovered": 0.25080353612382106,
+            "f1Covered": 0.07148898728211114,
+            "contentShare": null,
+            "collabShare": null
+          }
+        },
         "content": {
           "all": {
             "users": 3582,
@@ -573,6 +803,100 @@
       "testUsers": 4849,
       "skippedUsers": 1278,
       "configs": {
+        "lightfm": {
+          "all": {
+            "users": 3571,
+            "precision": 0.04438532623914777,
+            "recall": 0.26390833566694705,
+            "f1": 0.07199020608100343,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 3571,
+            "precisionCovered": 0.04438532623914777,
+            "recallCovered": 0.26390833566694705,
+            "f1Covered": 0.07199020608100343,
+            "contentShare": null,
+            "collabShare": null
+          },
+          "cold": {
+            "users": 222,
+            "precision": 0.034684684684684636,
+            "recall": 0.34684684684684686,
+            "f1": 0.06306306306306303,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 222,
+            "precisionCovered": 0.034684684684684636,
+            "recallCovered": 0.34684684684684686,
+            "f1Covered": 0.06306306306306303,
+            "contentShare": null,
+            "collabShare": null
+          },
+          "warm": {
+            "users": 3349,
+            "precision": 0.04502836667661902,
+            "recall": 0.2584104707872999,
+            "f1": 0.07258197250381099,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 3349,
+            "precisionCovered": 0.04502836667661902,
+            "recallCovered": 0.2584104707872999,
+            "f1Covered": 0.07258197250381099,
+            "contentShare": null,
+            "collabShare": null
+          }
+        },
+        "lightfm-mf": {
+          "all": {
+            "users": 3571,
+            "precision": 0.04533744049285813,
+            "recall": 0.2698823858863066,
+            "f1": 0.07353659211352782,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 3571,
+            "precisionCovered": 0.04533744049285813,
+            "recallCovered": 0.2698823858863066,
+            "f1Covered": 0.07353659211352782,
+            "contentShare": null,
+            "collabShare": null
+          },
+          "cold": {
+            "users": 222,
+            "precision": 0.03693693693693688,
+            "recall": 0.36936936936936937,
+            "f1": 0.06715806715806712,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 222,
+            "precisionCovered": 0.03693693693693688,
+            "recallCovered": 0.36936936936936937,
+            "f1Covered": 0.06715806715806712,
+            "contentShare": null,
+            "collabShare": null
+          },
+          "warm": {
+            "users": 3349,
+            "precision": 0.0458942968050155,
+            "recall": 0.26328754852194697,
+            "f1": 0.07395941460982876,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 3349,
+            "precisionCovered": 0.0458942968050155,
+            "recallCovered": 0.26328754852194697,
+            "f1Covered": 0.07395941460982876,
+            "contentShare": null,
+            "collabShare": null
+          }
+        },
         "content": {
           "all": {
             "users": 3571,
@@ -817,6 +1141,100 @@
       "testUsers": 4849,
       "skippedUsers": 1300,
       "configs": {
+        "lightfm": {
+          "all": {
+            "users": 3549,
+            "precision": 0.042462665539587774,
+            "recall": 0.2515712004722997,
+            "f1": 0.06891773288397088,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 3549,
+            "precisionCovered": 0.042462665539587774,
+            "recallCovered": 0.2515712004722997,
+            "f1Covered": 0.06891773288397088,
+            "contentShare": null,
+            "collabShare": null
+          },
+          "cold": {
+            "users": 209,
+            "precision": 0.033971291866028666,
+            "recall": 0.3397129186602871,
+            "f1": 0.06176598521096125,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 209,
+            "precisionCovered": 0.033971291866028666,
+            "recallCovered": 0.3397129186602871,
+            "f1Covered": 0.06176598521096125,
+            "contentShare": null,
+            "collabShare": null
+          },
+          "warm": {
+            "users": 3340,
+            "precision": 0.04299401197604714,
+            "recall": 0.2460557456515543,
+            "f1": 0.06936525242398849,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 3340,
+            "precisionCovered": 0.04299401197604714,
+            "recallCovered": 0.2460557456515543,
+            "f1Covered": 0.06936525242398849,
+            "contentShare": null,
+            "collabShare": null
+          }
+        },
+        "lightfm-mf": {
+          "all": {
+            "users": 3549,
+            "precision": 0.043984220907296916,
+            "recall": 0.2608487971125337,
+            "f1": 0.07136105542201772,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 3549,
+            "precisionCovered": 0.043984220907296916,
+            "recallCovered": 0.2608487971125337,
+            "f1Covered": 0.07136105542201772,
+            "contentShare": null,
+            "collabShare": null
+          },
+          "cold": {
+            "users": 209,
+            "precision": 0.03684210526315784,
+            "recall": 0.3684210526315789,
+            "f1": 0.06698564593301432,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 209,
+            "precisionCovered": 0.03684210526315784,
+            "recallCovered": 0.3684210526315789,
+            "f1Covered": 0.06698564593301432,
+            "contentShare": null,
+            "collabShare": null
+          },
+          "warm": {
+            "users": 3340,
+            "precision": 0.04443113772455008,
+            "recall": 0.25411747932706047,
+            "f1": 0.07163484601579061,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 3340,
+            "precisionCovered": 0.04443113772455008,
+            "recallCovered": 0.25411747932706047,
+            "f1Covered": 0.07163484601579061,
+            "contentShare": null,
+            "collabShare": null
+          }
+        },
         "content": {
           "all": {
             "users": 3549,
@@ -1061,6 +1479,100 @@
       "testUsers": 4849,
       "skippedUsers": 1334,
       "configs": {
+        "lightfm": {
+          "all": {
+            "users": 3515,
+            "precision": 0.04330014224750984,
+            "recall": 0.2524168529431692,
+            "f1": 0.0699699770288011,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 3515,
+            "precisionCovered": 0.04330014224750984,
+            "recallCovered": 0.2524168529431692,
+            "f1Covered": 0.0699699770288011,
+            "contentShare": null,
+            "collabShare": null
+          },
+          "cold": {
+            "users": 220,
+            "precision": 0.03499999999999995,
+            "recall": 0.35,
+            "f1": 0.0636363636363636,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 220,
+            "precisionCovered": 0.03499999999999995,
+            "recallCovered": 0.35,
+            "f1Covered": 0.0636363636363636,
+            "contentShare": null,
+            "collabShare": null
+          },
+          "warm": {
+            "users": 3295,
+            "precision": 0.04385432473444538,
+            "recall": 0.24590143796517125,
+            "f1": 0.07039285865136133,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 3295,
+            "precisionCovered": 0.04385432473444538,
+            "recallCovered": 0.24590143796517125,
+            "f1Covered": 0.07039285865136133,
+            "contentShare": null,
+            "collabShare": null
+          }
+        },
+        "lightfm-mf": {
+          "all": {
+            "users": 3515,
+            "precision": 0.04366998577524803,
+            "recall": 0.2548729932940465,
+            "f1": 0.07051678441771372,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 3515,
+            "precisionCovered": 0.04366998577524803,
+            "recallCovered": 0.2548729932940465,
+            "f1Covered": 0.07051678441771372,
+            "contentShare": null,
+            "collabShare": null
+          },
+          "cold": {
+            "users": 220,
+            "precision": 0.03909090909090902,
+            "recall": 0.39090909090909093,
+            "f1": 0.0710743801652892,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 220,
+            "precisionCovered": 0.03909090909090902,
+            "recallCovered": 0.39090909090909093,
+            "f1Covered": 0.0710743801652892,
+            "contentShare": null,
+            "collabShare": null
+          },
+          "warm": {
+            "users": 3295,
+            "precision": 0.043975720789073545,
+            "recall": 0.2457901582484289,
+            "f1": 0.07047955495960542,
+            "coverageNone": 0,
+            "coveragePartial": 0,
+            "coverageFull": 1,
+            "coveredUsers": 3295,
+            "precisionCovered": 0.043975720789073545,
+            "recallCovered": 0.2457901582484289,
+            "f1Covered": 0.07047955495960542,
+            "contentShare": null,
+            "collabShare": null
+          }
+        },
         "content": {
           "all": {
             "users": 3515,
@@ -1300,6 +1812,884 @@
     }
   ],
   "summary": {
+    "lightfm": {
+      "segments": {
+        "all": {
+          "users": {
+            "perSeed": [
+              3537,
+              3582,
+              3571,
+              3549,
+              3515
+            ],
+            "mean": 3550.8,
+            "std": 26.724520575681055
+          },
+          "precision": {
+            "perSeed": [
+              0.04195646027707015,
+              0.04279731993299747,
+              0.04438532623914777,
+              0.042462665539587774,
+              0.04330014224750984
+            ],
+            "mean": 0.0429803828472626,
+            "std": 0.0009254826685901648
+          },
+          "recall": {
+            "perSeed": [
+              0.24561573569207176,
+              0.24875701257610844,
+              0.26390833566694705,
+              0.2515712004722997,
+              0.2524168529431692
+            ],
+            "mean": 0.25245382747011924,
+            "std": 0.006935634345351893
+          },
+          "f1": {
+            "perSeed": [
+              0.0678970499805709,
+              0.06917875959776702,
+              0.07199020608100343,
+              0.06891773288397088,
+              0.0699699770288011
+            ],
+            "mean": 0.06959074511442266,
+            "std": 0.0015323601493882455
+          },
+          "coverageNone": {
+            "perSeed": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mean": 0,
+            "std": 0
+          },
+          "coveragePartial": {
+            "perSeed": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mean": 0,
+            "std": 0
+          },
+          "coverageFull": {
+            "perSeed": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "mean": 1,
+            "std": 0
+          },
+          "coveredUsers": {
+            "perSeed": [
+              3537,
+              3582,
+              3571,
+              3549,
+              3515
+            ],
+            "mean": 3550.8,
+            "std": 26.724520575681055
+          },
+          "precisionCovered": {
+            "perSeed": [
+              0.04195646027707015,
+              0.04279731993299747,
+              0.04438532623914777,
+              0.042462665539587774,
+              0.04330014224750984
+            ],
+            "mean": 0.0429803828472626,
+            "std": 0.0009254826685901648
+          },
+          "recallCovered": {
+            "perSeed": [
+              0.24561573569207176,
+              0.24875701257610844,
+              0.26390833566694705,
+              0.2515712004722997,
+              0.2524168529431692
+            ],
+            "mean": 0.25245382747011924,
+            "std": 0.006935634345351893
+          },
+          "f1Covered": {
+            "perSeed": [
+              0.0678970499805709,
+              0.06917875959776702,
+              0.07199020608100343,
+              0.06891773288397088,
+              0.0699699770288011
+            ],
+            "mean": 0.06959074511442266,
+            "std": 0.0015323601493882455
+          },
+          "contentShare": {
+            "perSeed": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "mean": null,
+            "std": 0
+          },
+          "collabShare": {
+            "perSeed": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "mean": null,
+            "std": 0
+          }
+        },
+        "cold": {
+          "users": {
+            "perSeed": [
+              219,
+              210,
+              222,
+              209,
+              220
+            ],
+            "mean": 216,
+            "std": 6.041522986797286
+          },
+          "precision": {
+            "perSeed": [
+              0.031050228310502245,
+              0.035714285714285664,
+              0.034684684684684636,
+              0.033971291866028666,
+              0.03499999999999995
+            ],
+            "mean": 0.03408409811510023,
+            "std": 0.0018079120097468104
+          },
+          "recall": {
+            "perSeed": [
+              0.3105022831050228,
+              0.35714285714285715,
+              0.34684684684684686,
+              0.3397129186602871,
+              0.35
+            ],
+            "mean": 0.3408409811510028,
+            "std": 0.018079120097468163
+          },
+          "f1": {
+            "perSeed": [
+              0.05645496056454957,
+              0.0649350649350649,
+              0.06306306306306303,
+              0.06176598521096125,
+              0.0636363636363636
+            ],
+            "mean": 0.06197108748200046,
+            "std": 0.00328711274499421
+          },
+          "coverageNone": {
+            "perSeed": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mean": 0,
+            "std": 0
+          },
+          "coveragePartial": {
+            "perSeed": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mean": 0,
+            "std": 0
+          },
+          "coverageFull": {
+            "perSeed": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "mean": 1,
+            "std": 0
+          },
+          "coveredUsers": {
+            "perSeed": [
+              219,
+              210,
+              222,
+              209,
+              220
+            ],
+            "mean": 216,
+            "std": 6.041522986797286
+          },
+          "precisionCovered": {
+            "perSeed": [
+              0.031050228310502245,
+              0.035714285714285664,
+              0.034684684684684636,
+              0.033971291866028666,
+              0.03499999999999995
+            ],
+            "mean": 0.03408409811510023,
+            "std": 0.0018079120097468104
+          },
+          "recallCovered": {
+            "perSeed": [
+              0.3105022831050228,
+              0.35714285714285715,
+              0.34684684684684686,
+              0.3397129186602871,
+              0.35
+            ],
+            "mean": 0.3408409811510028,
+            "std": 0.018079120097468163
+          },
+          "f1Covered": {
+            "perSeed": [
+              0.05645496056454957,
+              0.0649350649350649,
+              0.06306306306306303,
+              0.06176598521096125,
+              0.0636363636363636
+            ],
+            "mean": 0.06197108748200046,
+            "std": 0.00328711274499421
+          },
+          "contentShare": {
+            "perSeed": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "mean": null,
+            "std": 0
+          },
+          "collabShare": {
+            "perSeed": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "mean": null,
+            "std": 0
+          }
+        },
+        "warm": {
+          "users": {
+            "perSeed": [
+              3318,
+              3372,
+              3349,
+              3340,
+              3295
+            ],
+            "mean": 3334.8,
+            "std": 29.490676492749365
+          },
+          "precision": {
+            "perSeed": [
+              0.042676311030740675,
+              0.04323843416370032,
+              0.04502836667661902,
+              0.04299401197604714,
+              0.04385432473444538
+            ],
+            "mean": 0.043558289716310504,
+            "std": 0.0009283542354193002
+          },
+          "recall": {
+            "perSeed": [
+              0.24133298889175936,
+              0.24200700446252074,
+              0.2584104707872999,
+              0.2460557456515543,
+              0.24590143796517125
+            ],
+            "mean": 0.24674152955166112,
+            "std": 0.00687401416352989
+          },
+          "f1": {
+            "perSeed": [
+              0.06865226926390677,
+              0.06944304663192098,
+              0.07258197250381099,
+              0.06936525242398849,
+              0.07039285865136133
+            ],
+            "mean": 0.07008707989499771,
+            "std": 0.0015258182285497514
+          },
+          "coverageNone": {
+            "perSeed": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mean": 0,
+            "std": 0
+          },
+          "coveragePartial": {
+            "perSeed": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mean": 0,
+            "std": 0
+          },
+          "coverageFull": {
+            "perSeed": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "mean": 1,
+            "std": 0
+          },
+          "coveredUsers": {
+            "perSeed": [
+              3318,
+              3372,
+              3349,
+              3340,
+              3295
+            ],
+            "mean": 3334.8,
+            "std": 29.490676492749365
+          },
+          "precisionCovered": {
+            "perSeed": [
+              0.042676311030740675,
+              0.04323843416370032,
+              0.04502836667661902,
+              0.04299401197604714,
+              0.04385432473444538
+            ],
+            "mean": 0.043558289716310504,
+            "std": 0.0009283542354193002
+          },
+          "recallCovered": {
+            "perSeed": [
+              0.24133298889175936,
+              0.24200700446252074,
+              0.2584104707872999,
+              0.2460557456515543,
+              0.24590143796517125
+            ],
+            "mean": 0.24674152955166112,
+            "std": 0.00687401416352989
+          },
+          "f1Covered": {
+            "perSeed": [
+              0.06865226926390677,
+              0.06944304663192098,
+              0.07258197250381099,
+              0.06936525242398849,
+              0.07039285865136133
+            ],
+            "mean": 0.07008707989499771,
+            "std": 0.0015258182285497514
+          },
+          "contentShare": {
+            "perSeed": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "mean": null,
+            "std": 0
+          },
+          "collabShare": {
+            "perSeed": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "mean": null,
+            "std": 0
+          }
+        }
+      }
+    },
+    "lightfm-mf": {
+      "segments": {
+        "all": {
+          "users": {
+            "perSeed": [
+              3537,
+              3582,
+              3571,
+              3549,
+              3515
+            ],
+            "mean": 3550.8,
+            "std": 26.724520575681055
+          },
+          "precision": {
+            "perSeed": [
+              0.04294599943454813,
+              0.04408151870463334,
+              0.04533744049285813,
+              0.043984220907296916,
+              0.04366998577524803
+            ],
+            "mean": 0.04400383306291691,
+            "std": 0.0008682445608184226
+          },
+          "recall": {
+            "perSeed": [
+              0.2547921967769298,
+              0.258712876552073,
+              0.2698823858863066,
+              0.2608487971125337,
+              0.2548729932940465
+            ],
+            "mean": 0.25982184992437796,
+            "std": 0.006190464825847334
+          },
+          "f1": {
+            "perSeed": [
+              0.06970269941382098,
+              0.07140930704705521,
+              0.07353659211352782,
+              0.07136105542201772,
+              0.07051678441771372
+            ],
+            "mean": 0.0713052876828271,
+            "std": 0.001430268863744157
+          },
+          "coverageNone": {
+            "perSeed": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mean": 0,
+            "std": 0
+          },
+          "coveragePartial": {
+            "perSeed": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mean": 0,
+            "std": 0
+          },
+          "coverageFull": {
+            "perSeed": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "mean": 1,
+            "std": 0
+          },
+          "coveredUsers": {
+            "perSeed": [
+              3537,
+              3582,
+              3571,
+              3549,
+              3515
+            ],
+            "mean": 3550.8,
+            "std": 26.724520575681055
+          },
+          "precisionCovered": {
+            "perSeed": [
+              0.04294599943454813,
+              0.04408151870463334,
+              0.04533744049285813,
+              0.043984220907296916,
+              0.04366998577524803
+            ],
+            "mean": 0.04400383306291691,
+            "std": 0.0008682445608184226
+          },
+          "recallCovered": {
+            "perSeed": [
+              0.2547921967769298,
+              0.258712876552073,
+              0.2698823858863066,
+              0.2608487971125337,
+              0.2548729932940465
+            ],
+            "mean": 0.25982184992437796,
+            "std": 0.006190464825847334
+          },
+          "f1Covered": {
+            "perSeed": [
+              0.06970269941382098,
+              0.07140930704705521,
+              0.07353659211352782,
+              0.07136105542201772,
+              0.07051678441771372
+            ],
+            "mean": 0.0713052876828271,
+            "std": 0.001430268863744157
+          },
+          "contentShare": {
+            "perSeed": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "mean": null,
+            "std": 0
+          },
+          "collabShare": {
+            "perSeed": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "mean": null,
+            "std": 0
+          }
+        },
+        "cold": {
+          "users": {
+            "perSeed": [
+              219,
+              210,
+              222,
+              209,
+              220
+            ],
+            "mean": 216,
+            "std": 6.041522986797286
+          },
+          "precision": {
+            "perSeed": [
+              0.036529680365296746,
+              0.038571428571428513,
+              0.03693693693693688,
+              0.03684210526315784,
+              0.03909090909090902
+            ],
+            "mean": 0.03759421204554579,
+            "std": 0.0011539017573890327
+          },
+          "recall": {
+            "perSeed": [
+              0.365296803652968,
+              0.38571428571428573,
+              0.36936936936936937,
+              0.3684210526315789,
+              0.39090909090909093
+            ],
+            "mean": 0.3759421204554586,
+            "std": 0.011539017573890385
+          },
+          "f1": {
+            "perSeed": [
+              0.06641760066417596,
+              0.07012987012987008,
+              0.06715806715806712,
+              0.06698564593301432,
+              0.0710743801652892
+            ],
+            "mean": 0.06835311281008334,
+            "std": 0.0020980031952527916
+          },
+          "coverageNone": {
+            "perSeed": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mean": 0,
+            "std": 0
+          },
+          "coveragePartial": {
+            "perSeed": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mean": 0,
+            "std": 0
+          },
+          "coverageFull": {
+            "perSeed": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "mean": 1,
+            "std": 0
+          },
+          "coveredUsers": {
+            "perSeed": [
+              219,
+              210,
+              222,
+              209,
+              220
+            ],
+            "mean": 216,
+            "std": 6.041522986797286
+          },
+          "precisionCovered": {
+            "perSeed": [
+              0.036529680365296746,
+              0.038571428571428513,
+              0.03693693693693688,
+              0.03684210526315784,
+              0.03909090909090902
+            ],
+            "mean": 0.03759421204554579,
+            "std": 0.0011539017573890327
+          },
+          "recallCovered": {
+            "perSeed": [
+              0.365296803652968,
+              0.38571428571428573,
+              0.36936936936936937,
+              0.3684210526315789,
+              0.39090909090909093
+            ],
+            "mean": 0.3759421204554586,
+            "std": 0.011539017573890385
+          },
+          "f1Covered": {
+            "perSeed": [
+              0.06641760066417596,
+              0.07012987012987008,
+              0.06715806715806712,
+              0.06698564593301432,
+              0.0710743801652892
+            ],
+            "mean": 0.06835311281008334,
+            "std": 0.0020980031952527916
+          },
+          "contentShare": {
+            "perSeed": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "mean": null,
+            "std": 0
+          },
+          "collabShare": {
+            "perSeed": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "mean": null,
+            "std": 0
+          }
+        },
+        "warm": {
+          "users": {
+            "perSeed": [
+              3318,
+              3372,
+              3349,
+              3340,
+              3295
+            ],
+            "mean": 3334.8,
+            "std": 29.490676492749365
+          },
+          "precision": {
+            "perSeed": [
+              0.04336949969861277,
+              0.04442467378410353,
+              0.0458942968050155,
+              0.04443113772455008,
+              0.043975720789073545
+            ],
+            "mean": 0.04441906576027109,
+            "std": 0.0009320176364883939
+          },
+          "recall": {
+            "perSeed": [
+              0.24749849306811353,
+              0.25080353612382106,
+              0.26328754852194697,
+              0.25411747932706047,
+              0.2457901582484289
+            ],
+            "mean": 0.25229944305787416,
+            "std": 0.006922813096127707
+          },
+          "f1": {
+            "perSeed": [
+              0.06991952781230559,
+              0.07148898728211114,
+              0.07395941460982876,
+              0.07163484601579061,
+              0.07047955495960542
+            ],
+            "mean": 0.0714964661359283,
+            "std": 0.0015496905276969086
+          },
+          "coverageNone": {
+            "perSeed": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mean": 0,
+            "std": 0
+          },
+          "coveragePartial": {
+            "perSeed": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "mean": 0,
+            "std": 0
+          },
+          "coverageFull": {
+            "perSeed": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "mean": 1,
+            "std": 0
+          },
+          "coveredUsers": {
+            "perSeed": [
+              3318,
+              3372,
+              3349,
+              3340,
+              3295
+            ],
+            "mean": 3334.8,
+            "std": 29.490676492749365
+          },
+          "precisionCovered": {
+            "perSeed": [
+              0.04336949969861277,
+              0.04442467378410353,
+              0.0458942968050155,
+              0.04443113772455008,
+              0.043975720789073545
+            ],
+            "mean": 0.04441906576027109,
+            "std": 0.0009320176364883939
+          },
+          "recallCovered": {
+            "perSeed": [
+              0.24749849306811353,
+              0.25080353612382106,
+              0.26328754852194697,
+              0.25411747932706047,
+              0.2457901582484289
+            ],
+            "mean": 0.25229944305787416,
+            "std": 0.006922813096127707
+          },
+          "f1Covered": {
+            "perSeed": [
+              0.06991952781230559,
+              0.07148898728211114,
+              0.07395941460982876,
+              0.07163484601579061,
+              0.07047955495960542
+            ],
+            "mean": 0.0714964661359283,
+            "std": 0.0015496905276969086
+          },
+          "contentShare": {
+            "perSeed": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "mean": null,
+            "std": 0
+          },
+          "collabShare": {
+            "perSeed": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "mean": null,
+            "std": 0
+          }
+        }
+      }
+    },
     "content": {
       "segments": {
         "all": {

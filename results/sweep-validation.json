@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-13T16:57:52.341Z",
+  "generatedAt": "2026-12-20T13:30:24.976Z",
   "protocol": "Validation split carved from each seed's training rows with splitInteractions (seed 1000 + seed, same pair-level rules). Chosen by highest mean validation F1@10 over all evaluated patrons, averaged over seeds; ties go to the lower contentWeight. The test rows are not used.",
   "n": 10,
   "seeds": [
